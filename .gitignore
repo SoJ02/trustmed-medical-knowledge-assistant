@@ -1,0 +1,15 @@
+.specstory
+.vscode
+.idea
+.DS_Store
+node_modules
+dist
+build
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.rasa/
+models/
+Data/META/
+results/
