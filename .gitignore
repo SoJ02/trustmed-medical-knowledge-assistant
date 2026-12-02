@@ -13,3 +13,8 @@ __pycache__/
 models/
 Data/META/
 results/
+# TrustMed knowledge graph data (rebuilt from RxNorm by kg/build_graph_csvs.py)
+data/raw/
+data/processed/
+.venv/
+venv/
