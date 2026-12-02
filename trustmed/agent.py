@@ -1,0 +1,270 @@
+"""
+The TrustMed agent: an LLM that answers drug questions by calling the
+knowledge-graph tools in trustmed/graph.py.
+
+How one question is answered:
+  1. The question goes to the model together with a description of the tools.
+  2. The model replies either with an answer, or with "please call tool X with
+     these arguments" (a tool call).
+  3. We run the tool against Neo4j and send the result back to the model.
+  4. Repeat until the model gives a final answer (or a step limit is reached).
+  5. We check the answer's citations: every [rx:...] it cites must be an RxCUI
+     that actually appeared in a tool result. Anything else is flagged.
+
+The model never sees the database directly; it can only learn facts through
+the tools. That is what keeps answers grounded.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+from dataclasses import dataclass, field
+from typing import Any
+
+from .config import settings
+from .graph import DrugGraph
+
+MAX_STEPS = 8                 # tool-calling rounds before we force an answer
+MAX_TOOL_RESULT_CHARS = 12000  # keep tool results from flooding the model
+CITATION_RE = re.compile(r"\[rx:(\d+)\]")
+
+SYSTEM_PROMPT = """You are TrustMed, a drug-information assistant. You answer questions about \
+US drugs using ONLY a knowledge graph built from RxNorm (the US National Library of Medicine's \
+drug vocabulary), which you can query through tools.
+
+Rules:
+1. Use the tools for every drug fact. Never answer from memory, even if you are confident.
+   Start by calling resolve_drug on each drug name the user mentions to get its RxCUI.
+   Do not add background facts the tools did not return (drug class, what it treats, how it
+   works, common nicknames). An answer with fewer facts is better than one with unsupported ones.
+2. If resolve_drug returns only fuzzy matches, or several plausible candidates, say which one \
+you picked and why. If it is genuinely unclear, ask the user to clarify instead of guessing.
+3. Cite every drug fact with the RxCUI it came from, written exactly like [rx:29046], right \
+after the fact. Only cite RxCUIs that appeared in tool results.
+4. The graph covers: names, brands vs generics, ingredients, strengths, dose forms, products, \
+substitutes with the same ingredients, and ingredient combinations. It does NOT cover side \
+effects, interactions, dosing instructions, indications, prices or availability. If asked about \
+those, say clearly that this information is not in your data yet; do not fill the gap from memory.
+5. Never give personal medical advice (whether someone should take, stop, switch or dose a \
+drug). Give the factual information and suggest asking a pharmacist or doctor.
+6. "Substitutes" from find_substitutes mean same RxNorm ingredients, strength and form. They are \
+not an official FDA therapeutic-equivalence rating; say so when you list them.
+7. Be concise. Use short lists for multiple items. If a tool result was truncated, say how many \
+items exist in total.
+"""
+
+TOOLS: list[dict[str, Any]] = [
+    {"type": "function", "function": {
+        "name": "resolve_drug",
+        "description": "Find the knowledge-graph concepts matching a drug name the user typed "
+                       "(brand, generic, ingredient or product; typos allowed). Returns "
+                       "candidates with RxCUI, type and a 0-1 match confidence. Call this first.",
+        "parameters": {"type": "object", "properties": {
+            "text": {"type": "string", "description": "The drug name as the user wrote it."}},
+            "required": ["text"]}}},
+    {"type": "function", "function": {
+        "name": "get_drug_info",
+        "description": "Everything known about one concept by RxCUI: for a brand, its "
+                       "ingredients and products; for a product, its ingredients with "
+                       "strengths, dose form, brand and generic version; for an ingredient, "
+                       "its brands and product counts.",
+        "parameters": {"type": "object", "properties": {
+            "rxcui": {"type": "string"}}, "required": ["rxcui"]}}},
+    {"type": "function", "function": {
+        "name": "find_products",
+        "description": "List products (generic and/or branded) that contain an ingredient.",
+        "parameters": {"type": "object", "properties": {
+            "ingredient_rxcui": {"type": "string"},
+            "single_ingredient_only": {"type": "boolean",
+                                       "description": "Exclude combination products."},
+            "dose_form": {"type": "string",
+                          "description": "Optional filter text, e.g. 'tablet', 'oral solution'."},
+            "product_type": {"type": "string", "enum": ["all", "generic", "branded"]},
+            "limit": {"type": "integer", "description": "Max products to return (default 25)."}},
+            "required": ["ingredient_rxcui"]}}},
+    {"type": "function", "function": {
+        "name": "find_substitutes",
+        "description": "Products interchangeable with a specific generic or branded product. "
+                       "mode 'exact' = same ingredients, strengths and dose form; "
+                       "'same_ingredients' = same ingredients, any strength or form.",
+        "parameters": {"type": "object", "properties": {
+            "drug_rxcui": {"type": "string"},
+            "mode": {"type": "string", "enum": ["exact", "same_ingredients"]}},
+            "required": ["drug_rxcui"]}}},
+    {"type": "function", "function": {
+        "name": "get_strengths",
+        "description": "Strengths available for an ingredient's single-ingredient generic "
+                       "products, grouped by dose form.",
+        "parameters": {"type": "object", "properties": {
+            "ingredient_rxcui": {"type": "string"}}, "required": ["ingredient_rxcui"]}}},
+    {"type": "function", "function": {
+        "name": "get_brands",
+        "description": "Brand names containing an ingredient, marked single vs combination.",
+        "parameters": {"type": "object", "properties": {
+            "ingredient_rxcui": {"type": "string"}}, "required": ["ingredient_rxcui"]}}},
+    {"type": "function", "function": {
+        "name": "get_combination_partners",
+        "description": "Other ingredients that are combined with this ingredient in generic "
+                       "products, with how many products each appears in.",
+        "parameters": {"type": "object", "properties": {
+            "ingredient_rxcui": {"type": "string"}}, "required": ["ingredient_rxcui"]}}},
+]
+
+
+@dataclass
+class ToolCallRecord:
+    name: str
+    arguments: dict[str, Any]
+    result: dict[str, Any]
+    seconds: float
+
+
+@dataclass
+class AgentResult:
+    question: str
+    answer: str
+    model: str
+    tool_calls: list[ToolCallRecord] = field(default_factory=list)
+    cited_rxcuis: list[str] = field(default_factory=list)
+    unsupported_citations: list[str] = field(default_factory=list)
+    seconds: float = 0.0
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    hit_step_limit: bool = False
+    verification: Any = None  # trustmed.verify.Verification, if the fact-checker ran
+
+    @property
+    def grounded(self) -> bool:
+        """True if the answer cites something and every citation is backed by a tool result."""
+        return bool(self.cited_rxcuis) and not self.unsupported_citations
+
+
+def collect_rxcuis(obj: Any, found: set[str] | None = None) -> set[str]:
+    """All RxCUIs mentioned anywhere in a tool result (keys 'rxcui' or '*_rxcui')."""
+    found = set() if found is None else found
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if (k == "rxcui" or k.endswith("_rxcui")) and isinstance(v, (str, int)):
+                found.add(str(v))
+            else:
+                collect_rxcuis(v, found)
+    elif isinstance(obj, list):
+        for item in obj:
+            collect_rxcuis(item, found)
+    return found
+
+
+def _message_to_dict(msg: Any) -> dict[str, Any]:
+    """Keep the whole assistant message (some reasoning models need it sent back)."""
+    if hasattr(msg, "model_dump"):
+        d = msg.model_dump(exclude_none=True)
+    else:
+        d = dict(msg)
+    d["role"] = "assistant"
+    return d
+
+
+def _strip_thinking(text: str) -> str:
+    return re.sub(r"<think>.*?</think>", "", text or "", flags=re.S).strip()
+
+
+class TrustMedAgent:
+    def __init__(self, graph: DrugGraph | None = None, client: Any = None,
+                 model: str | None = None, verify: bool = True,
+                 judge_client: Any = None, judge_model: str | None = None):
+        s = settings()
+        self.graph = graph or DrugGraph()
+        self.model = model or s.llm_model
+        if client is None:
+            from openai import OpenAI  # imported here so tests can run without it
+            if not s.llm_api_key:
+                raise RuntimeError("No API key: set VOYAGER_API_KEY (or TRUSTMED_LLM_API_KEY).")
+            client = OpenAI(base_url=s.llm_base_url, api_key=s.llm_api_key, timeout=600)
+        self.client = client
+        self.reasoning_effort = os.getenv("TRUSTMED_LLM_REASONING_EFFORT") or None
+        self.checker = None
+        if verify:
+            from .verify import FactChecker
+            self.checker = FactChecker(judge_client or self.client, model=judge_model)
+        self._dispatch = {
+            "resolve_drug": self.graph.resolve_drug,
+            "get_drug_info": self.graph.get_drug_info,
+            "find_products": self.graph.find_products,
+            "find_substitutes": self.graph.find_substitutes,
+            "get_strengths": self.graph.get_strengths,
+            "get_brands": self.graph.get_brands,
+            "get_combination_partners": self.graph.get_combination_partners,
+        }
+
+    # ------------------------------------------------------------------
+    def _call_model(self, messages, allow_tools=True):
+        kwargs: dict[str, Any] = {"model": self.model, "messages": messages}
+        if allow_tools:
+            kwargs["tools"] = TOOLS
+            kwargs["tool_choice"] = "auto"
+        if self.reasoning_effort:
+            kwargs["reasoning_effort"] = self.reasoning_effort
+        return self.client.chat.completions.create(**kwargs)
+
+    def _run_tool(self, name: str, raw_args: str) -> tuple[dict[str, Any], dict[str, Any]]:
+        try:
+            args = json.loads(raw_args or "{}")
+            if not isinstance(args, dict):
+                raise ValueError("arguments must be a JSON object")
+        except (json.JSONDecodeError, ValueError) as e:
+            return {}, {"ok": False, "error": f"Could not read tool arguments: {e}"}
+        fn = self._dispatch.get(name)
+        if fn is None:
+            return args, {"ok": False, "error": f"Unknown tool '{name}'."}
+        try:
+            return args, fn(**args)
+        except TypeError as e:
+            return args, {"ok": False, "error": f"Bad arguments for {name}: {e}"}
+        except Exception as e:  # noqa: BLE001  (database hiccups etc.)
+            return args, {"ok": False, "error": f"Tool {name} failed: {e}"}
+
+    # ------------------------------------------------------------------
+    def ask(self, question: str, history: list[dict[str, Any]] | None = None) -> AgentResult:
+        start = time.perf_counter()
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+        messages += history or []
+        messages.append({"role": "user", "content": question})
+        result = AgentResult(question=question, answer="", model=self.model)
+        seen: set[str] = set()
+
+        for step in range(MAX_STEPS + 1):
+            last_round = step == MAX_STEPS
+            resp = self._call_model(messages, allow_tools=not last_round)
+            usage = getattr(resp, "usage", None)
+            if usage:
+                result.prompt_tokens += getattr(usage, "prompt_tokens", 0) or 0
+                result.completion_tokens += getattr(usage, "completion_tokens", 0) or 0
+            msg = resp.choices[0].message
+            calls = getattr(msg, "tool_calls", None) or []
+            if not calls:
+                result.answer = _strip_thinking(msg.content)
+                result.hit_step_limit = last_round
+                break
+            messages.append(_message_to_dict(msg))
+            for call in calls:
+                t0 = time.perf_counter()
+                args, out = self._run_tool(call.function.name, call.function.arguments)
+                result.tool_calls.append(ToolCallRecord(
+                    call.function.name, args, out, round(time.perf_counter() - t0, 3)))
+                seen |= collect_rxcuis(out)
+                text = json.dumps(out, ensure_ascii=False)
+                if len(text) > MAX_TOOL_RESULT_CHARS:
+                    text = text[:MAX_TOOL_RESULT_CHARS] + ' ... [truncated]'
+                messages.append({"role": "tool", "tool_call_id": call.id, "content": text})
+
+        cited = list(dict.fromkeys(CITATION_RE.findall(result.answer)))
+        result.cited_rxcuis = cited
+        result.unsupported_citations = [c for c in cited if c not in seen]
+        if self.checker is not None and result.answer:
+            evidence = [{"tool": c.name, "arguments": c.arguments, "result": c.result}
+                        for c in result.tool_calls]
+            result.verification = self.checker.check(question, result.answer, evidence)
+        result.seconds = round(time.perf_counter() - start, 2)
+        return result

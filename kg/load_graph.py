@@ -10,7 +10,8 @@ Connection settings come from environment variables or a .env file in the
 repo root (see .env.example):
     NEO4J_URI (default bolt://localhost:7687), NEO4J_USER, NEO4J_PASSWORD
 
-Graph shape (every node has a unique `rxcui`, `name`, and optional `synonyms`):
+Graph shape (every node has the extra label :Concept, a unique `rxcui`, `name`,
+`name_lower`, and optional `synonyms` / `synonyms_lower`):
 
   (:Brand)-[:BRAND_OF]->(:Ingredient)<-[:FORM_OF]-(:PreciseIngredient)
                               ^
@@ -99,6 +100,10 @@ def clean(row: dict) -> dict:
     # one text field holding every name, used by the full-text search index
     if "name" in out:
         out["search_text"] = " | ".join([out["name"]] + out.get("synonyms", []))
+        # lowercase copies make exact, case-insensitive name lookups fast
+        out["name_lower"] = " ".join(out["name"].lower().split())
+        if out.get("synonyms"):
+            out["synonyms_lower"] = [" ".join(x.lower().split()) for x in out["synonyms"]]
     return out
 
 
@@ -117,10 +122,13 @@ def run(session, query, **params):
 
 
 def create_schema(session):
-    labels = {"Drug"} | {lab for v in NODE_FILES.values() for lab in v.split(":")}
+    labels = {"Drug", "Concept"} | {lab for v in NODE_FILES.values() for lab in v.split(":")}
     for lab in sorted(labels):
         run(session, f"CREATE CONSTRAINT {lab.lower()}_rxcui IF NOT EXISTS "
                      f"FOR (n:{lab}) REQUIRE n.rxcui IS UNIQUE")
+    # Every node also has the :Concept label, so any RxCUI or exact name can be
+    # looked up without knowing the node type in advance.
+    run(session, "CREATE INDEX concept_name_lower IF NOT EXISTS FOR (n:Concept) ON (n.name_lower)")
     # Full-text index: lets us find "lisinpril" or "zestril 10" by fuzzy search later
     run(session, """
         CREATE FULLTEXT INDEX drug_names IF NOT EXISTS
@@ -138,7 +146,7 @@ def load(session):
             run(session, f"""
                 UNWIND $rows AS row
                 MERGE (n:{first} {{rxcui: row.rxcui}})
-                SET n += row, n:{labels}
+                SET n += row, n:{labels}:Concept
             """, rows=chunk)
         print(f"  nodes  {labels:<22} {len(rows):>7,}")
 
@@ -179,6 +187,7 @@ def checks(session):
     print("Graph info:", info[0] if info else "missing")
     for row in run(session, """
         MATCH (n) UNWIND labels(n) AS label
+        WITH label WHERE label <> 'Concept'
         RETURN label, count(*) AS nodes ORDER BY nodes DESC"""):
         print(f"  {row['label']:<20} {row['nodes']:>7,}")
     print("Total relationships:",
@@ -227,7 +236,7 @@ def main():
                          "Re-run with --wipe to clear it first.")
             if existing:
                 print(f"Wiping {existing:,} existing nodes...")
-                run(s, "MATCH (n) CALL { WITH n DETACH DELETE n } IN TRANSACTIONS OF 10000 ROWS")
+                run(s, "MATCH (n) CALL (n) { DETACH DELETE n } IN TRANSACTIONS OF 10000 ROWS")
                 for c in run(s, "SHOW CONSTRAINTS YIELD name RETURN name"):
                     run(s, f"DROP CONSTRAINT {c['name']} IF EXISTS")
                 for ix in run(s, "SHOW INDEXES YIELD name, type WHERE type <> 'LOOKUP' RETURN name"):
