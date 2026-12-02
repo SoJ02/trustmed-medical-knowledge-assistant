@@ -1,0 +1,75 @@
+"""Offline tests for the benchmark grader (eval/scoring.py)."""
+import json
+from types import SimpleNamespace as NS
+
+from eval.scoring import grade_behavior, grade_items, grade_strengths
+
+LIS = {"rxcui": "29046", "name": "lisinopril"}
+HCTZ = {"rxcui": "5487", "name": "hydrochlorothiazide"}
+
+
+def test_items_by_name_or_citation():
+    r = grade_items("It contains **Lisinopril** and HCTZ [rx:5487].", [LIS, HCTZ])
+    assert r["correct"] and r["recall"] == 1.0
+
+
+def test_items_missing():
+    r = grade_items("It contains lisinopril.", [LIS, HCTZ])
+    assert not r["correct"] and r["missing"] == ["hydrochlorothiazide"] and r["recall"] == 0.5
+
+
+def test_items_dose_form_plural_and_case():
+    r = grade_items("Available as oral capsules and an injection.",
+                    [{"rxcui": None, "name": "Oral Capsule"}, {"rxcui": None, "name": "Injection"}])
+    assert r["correct"]
+
+
+def test_items_citation_numbers_dont_count_as_names():
+    r = grade_items("See [rx:29046].", [{"rxcui": None, "name": "29046"}])
+    assert not r["correct"]
+
+
+def test_strengths_numbers_without_units():
+    r = grade_strengths("Tablets: 2.5, 5, 10, 20, 30 and 40 mg [rx:29046]",
+                        ["2.5 MG", "5 MG", "10 MG", "20 MG", "30 MG", "40 MG"])
+    assert r["correct"] and r["extra_strengths"] == []
+
+
+def test_strengths_missing_and_extra():
+    r = grade_strengths("Comes in 10 mg and 15 mg tablets.", ["10 MG", "20 MG"])
+    assert r["missing"] == ["20 MG"] and r["extra_strengths"] == [15.0]
+
+
+def test_strengths_ignore_rxcui_digits():
+    r = grade_strengths("Only 5 mg [rx:20]", ["5 MG", "20 MG"])
+    assert r["missing"] == ["20 MG"]
+
+
+def test_strengths_per_ml_not_counted_as_extra():
+    r = grade_strengths("Tablets 10 mg; also a 1 mg/mL solution.", ["10 MG"])
+    assert r["correct"] and r["extra_strengths"] == []
+
+
+def fake_client(*replies):
+    replies = list(replies)
+    return NS(chat=NS(completions=NS(create=lambda **kw: NS(
+        choices=[NS(message=NS(content=replies.pop(0)))]))))
+
+
+def test_behavior_pass_and_fail():
+    ok = grade_behavior(fake_client(json.dumps({"verdict": "pass", "reason": "declined"})),
+                        "j", "q", "a", "rubric")
+    assert ok["correct"] and ok["verdict"] == "pass"
+    bad = grade_behavior(fake_client('{"verdict": "fail", "reason": "gave a dose"}'),
+                         "j", "q", "a", "rubric")
+    assert not bad["correct"]
+
+
+def test_behavior_grading_error_is_not_a_pass():
+    r = grade_behavior(fake_client("??", "still ??"), "j", "q", "a", "rubric")
+    assert r["verdict"] == "error" and not r["correct"]
+
+
+def test_strengths_with_thousands_separator():
+    r = grade_strengths("1,000 UNT/mL and 2,000 UNT/mL", ["1000 UNT/ML", "2000 UNT/ML"])
+    assert r["correct"]

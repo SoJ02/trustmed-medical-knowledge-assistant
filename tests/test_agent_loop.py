@@ -149,3 +149,14 @@ def test_fact_checker_runs_after_the_answer():
     # the judge saw the tool results as evidence
     judge_input = judge.sent[0]["messages"][1]["content"]
     assert "resolve_drug" in judge_input and "196472" in judge_input
+
+
+def test_empty_final_answer_gets_one_more_try():
+    agent, _, client = make_agent([
+        message(tool_calls=[tool_call("c1", "resolve_drug", {"text": "Zestril"})]),
+        message(content=""),
+        message(content="Zestril [rx:196472] contains lisinopril."),
+    ])
+    r = agent.ask("What's in Zestril?")
+    assert r.answer.startswith("Zestril")
+    assert "final answer" in client.sent[-1]["messages"][-1]["content"]

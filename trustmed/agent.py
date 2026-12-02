@@ -233,6 +233,7 @@ class TrustMedAgent:
         messages.append({"role": "user", "content": question})
         result = AgentResult(question=question, answer="", model=self.model)
         seen: set[str] = set()
+        empty_retries = 0
 
         for step in range(MAX_STEPS + 1):
             last_round = step == MAX_STEPS
@@ -244,7 +245,16 @@ class TrustMedAgent:
             msg = resp.choices[0].message
             calls = getattr(msg, "tool_calls", None) or []
             if not calls:
-                result.answer = _strip_thinking(msg.content)
+                answer = _strip_thinking(msg.content)
+                if not answer and empty_retries < 2:
+                    # Some models occasionally end with an empty reply (e.g. the answer
+                    # stayed in their hidden reasoning). Ask once more, plainly.
+                    empty_retries += 1
+                    messages.append({"role": "user", "content":
+                                     "Please write your final answer to my question now, "
+                                     "based on the tool results above."})
+                    continue
+                result.answer = answer
                 result.hit_step_limit = last_round
                 break
             messages.append(_message_to_dict(msg))

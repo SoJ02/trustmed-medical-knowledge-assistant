@@ -31,8 +31,10 @@ uses, effects, mechanisms, etc. Skip greetings, offers to help, statements about
 the assistant can or cannot do, disclaimers, and advice to ask a pharmacist or doctor.
 
 Step 2. For each claim choose a verdict:
-- "supported": the EVIDENCE states it, or it follows directly from it (for example, a \
-strength that appears in a product name in the evidence).
+- "supported": the EVIDENCE states it, or it follows directly from it. Product names in \
+the evidence count as evidence: a strength, dose form or salt form (e.g. "foscarnet sodium") \
+that appears in a product name is supported. Minor rewording, capitalization and units \
+written differently (MG vs mg) do not matter.
 - "unsupported": the EVIDENCE does not state it, EVEN IF it is true in the real world.
 
 Return ONLY a JSON object, no other text:
