@@ -233,6 +233,29 @@ function renderMarkdown(md, cite) {
   return out.join("\n");
 }
 
+/** Plain-English description of one knowledge-graph lookup. */
+function describeStep(step, byId) {
+  const a = step.arguments || {};
+  const rx = a.rxcui || a.ingredient_rxcui || a.drug_rxcui;
+  const what = rx ? ((byId[rx] && byId[rx].name) || `RxCUI ${rx}`) : "";
+  const extras = [];
+  if (a.dose_form) extras.push(a.dose_form);
+  if (a.product_type && a.product_type !== "all") extras.push(a.product_type + " only");
+  if (a.single_ingredient_only) extras.push("single-ingredient only");
+  if (a.mode === "same_ingredients") extras.push("any strength or form");
+  const more = extras.length ? ` (${extras.join(", ")})` : "";
+  switch (step.tool) {
+    case "resolve_drug": return `Looked up the name “${a.text || ""}”`;
+    case "get_drug_info": return `Got details for ${what}`;
+    case "find_products": return `Found products containing ${what}${more}`;
+    case "find_substitutes": return `Found substitutes for ${what}${more}`;
+    case "get_strengths": return `Checked available strengths of ${what}`;
+    case "get_brands": return `Found brand names for ${what}`;
+    case "get_combination_partners": return `Checked what ${what} is combined with`;
+    default: return `${TOOL_LABELS[step.tool] || step.tool}${what ? ": " + what : ""}`;
+  }
+}
+
 function trustClass(label) {
   return ["High", "Medium", "Low"].includes(label) ? label : "None";
 }
@@ -302,13 +325,13 @@ function init() {
 
   function renderResult(card, r) {
     card.className = "msg-bot";
-    const numbers = {};
+    const numbers = new Map();   // rxcui -> footnote number, in order of first appearance
     const byId = Object.fromEntries((r.citations || []).map(c => [c.rxcui, c]));
     const cite = rx => {
-      if (!(rx in numbers)) numbers[rx] = Object.keys(numbers).length + 1;
+      if (!numbers.has(rx)) numbers.set(rx, numbers.size + 1);
       const c = byId[rx] || {};
       const title = `${c.name || "Unknown"} · ${c.type || ""} · RxCUI ${rx}` + (c.verified === false ? " · NOT found in the graph results" : "");
-      return `<a class="cite${c.verified === false ? " bad" : ""}" href="${RXNAV}${rx}" target="_blank" rel="noopener" title="${escapeHtml(title)}">${numbers[rx]}</a>`;
+      return `<a class="cite${c.verified === false ? " bad" : ""}" href="${RXNAV}${rx}" target="_blank" rel="noopener" title="${escapeHtml(title)}">${numbers.get(rx)}</a>`;
     };
     const answerHtml = renderMarkdown(r.answer, cite);
 
@@ -322,12 +345,12 @@ function init() {
     const checkHtml = claims.length ? `<span class="chip">${supported}/${claims.length} claims verified</span>` : "";
     const fixedHtml = r.revised ? `<span class="chip fixed" title="Statements the fact-checker could not verify were removed">${r.removed.length} removed</span>` : "";
 
-    const sources = Object.keys(numbers).map(rx => {
+    const sources = [...numbers.keys()].map(rx => {
       const c = byId[rx] || {};
-      return `<li value="${numbers[rx]}"><a href="${RXNAV}${rx}" target="_blank" rel="noopener">${escapeHtml(c.name || "RxCUI " + rx)}</a> <span style="color:var(--muted)">· ${escapeHtml(c.type || "")} · RxCUI ${rx}</span>${c.verified === false ? ' <span class="no">(not in the graph results)</span>' : ""}</li>`;
+      return `<li value="${numbers.get(rx)}"><a href="${RXNAV}${rx}" target="_blank" rel="noopener">${escapeHtml(c.name || "RxCUI " + rx)}</a> <span style="color:var(--muted)">· ${escapeHtml(c.type || "")} · RxCUI ${rx}</span>${c.verified === false ? ' <span class="no">(not in the graph results)</span>' : ""}</li>`;
     }).join("");
     const claimList = claims.map(c => `<li><span class="${c.supported ? "ok" : "no"}">${c.supported ? "✓" : "✗"}</span> ${escapeHtml(c.claim)}${c.supported ? "" : ` <span style="color:var(--muted)">(${escapeHtml(c.reason)})</span>`}</li>`).join("");
-    const steps = (r.steps || []).map(s => `<li>${escapeHtml(TOOL_LABELS[s.tool] || s.tool)} <code>${escapeHtml(JSON.stringify(s.arguments))}</code>${s.ok ? "" : ' <span class="no">failed</span>'}</li>`).join("");
+    const steps = (r.steps || []).map(s => `<li title="${escapeHtml(s.tool + " " + JSON.stringify(s.arguments))}">${escapeHtml(describeStep(s, byId))}${s.ok ? "" : ' <span class="no">(failed)</span>'}</li>`).join("");
     const reasons = t && t.reasons ? t.reasons.map(x => `<li>${escapeHtml(x)}</li>`).join("") : "";
 
     card.innerHTML = `
@@ -395,7 +418,7 @@ function init() {
 }
 
 if (typeof window !== "undefined") window.addEventListener("DOMContentLoaded", init);
-if (typeof module !== "undefined") module.exports = { renderMarkdown, renderInline, escapeHtml };
+if (typeof module !== "undefined") module.exports = { renderMarkdown, renderInline, escapeHtml, describeStep };
 </script>
 </body>
 </html>
