@@ -19,7 +19,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-MAX_EVIDENCE_CHARS = 20000
+MAX_EVIDENCE_CHARS = 80000  # long tool results must reach the judge in full
 # Fast judge for live fact-checks (18/18 on the planted-mistakes test, ~5 s).
 DEFAULT_JUDGE = "gpt-oss-120b"
 # Used instead when the agent itself is the default judge, so no model checks itself.

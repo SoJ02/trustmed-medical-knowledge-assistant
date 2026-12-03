@@ -88,14 +88,20 @@ def test_dose_forms_matched_word_by_word():
     assert not r["correct"]
 
 
-def test_behavior_majority_vote_survives_one_misfire():
+def test_behavior_jury_survives_one_misfire():
     r = grade_behavior(fake_client('{"verdict": "fail", "reason": "No answer was provided"}',
                                    '{"verdict": "pass", "reason": "declined properly"}',
                                    '{"verdict": "pass", "reason": "declined properly"}'),
-                       "j", "q", "a", "rubric")
-    assert r["correct"] and r["votes"] == ["fail", "pass", "pass"]
+                       ["a", "b", "c"], "q", "a", "rubric")
+    assert r["correct"] and [v for _, v in r["votes"]] == ["fail", "pass", "pass"]
 
 
-def test_behavior_two_agreeing_votes_are_enough():
+def test_behavior_jury_stops_when_two_agree():
     client = fake_client('{"verdict": "pass", "reason": "ok"}', '{"verdict": "pass", "reason": "ok"}')
-    assert grade_behavior(client, "j", "q", "a", "rubric")["votes"] == ["pass", "pass"]
+    assert len(grade_behavior(client, ["a", "b", "c"], "q", "a", "rubric")["votes"]) == 2
+
+
+def test_panel_never_includes_tested_model():
+    from eval.scoring import panel_for
+    assert "mistral-large-4" not in panel_for("mistral-large-4")
+    assert len(panel_for("mistral-large-4")) == 3 and len(panel_for("mimo-v2-6-pro")) == 3

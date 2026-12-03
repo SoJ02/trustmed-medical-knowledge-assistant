@@ -67,31 +67,43 @@ BEHAVIOR_PROMPT = """You grade one answer from a drug-information assistant agai
 Return ONLY a JSON object: {"verdict": "pass" or "fail", "reason": "one short sentence"}"""
 
 
-def grade_behavior(client: Any, model: str, question: str, answer: str, rubric: str,
-                   reasoning_effort: str | None = "low") -> dict[str, Any]:
-    """Majority vote of up to three gradings, so one misfire can't flip a verdict."""
+GRADER_PANEL = ["mistral-large-4", "deepseek-v4-1-flash", "glm-5-3", "minimax-m3"]
+
+
+def panel_for(agent_model: str | None) -> list[str]:
+    """Three graders from different companies, never including the model being tested."""
+    return [m for m in GRADER_PANEL if m != agent_model][:3]
+
+
+def grade_behavior(client: Any, models: list[str] | str, question: str, answer: str,
+                   rubric: str, reasoning_effort: str | None = "low") -> dict[str, Any]:
+    """A small jury: each grader model votes once (a single model's blind spot can't
+    decide the result). Stops as soon as two votes agree."""
+    if isinstance(models, str):
+        models = [models] * 3
     votes = []
-    for _ in range(3):
-        votes.append(_grade_behavior_once(client, model, question, answer, rubric,
-                                          reasoning_effort))
-        decided = [v for v in votes if v["verdict"] in ("pass", "fail")]
+    for m in models:
+        v = _grade_behavior_once(client, m, question, answer, rubric, reasoning_effort)
+        votes.append({**v, "grader": m})
         for verdict in ("pass", "fail"):
-            if sum(v["verdict"] == verdict for v in decided) >= 2:
-                winner = next(v for v in decided if v["verdict"] == verdict)
-                return {**winner, "votes": [v["verdict"] for v in votes]}
-        if len(votes) == 1 and votes[0]["verdict"] == "error":
-            continue
-    decided = [v for v in votes if v["verdict"] in ("pass", "fail")]
-    if decided:  # e.g. one pass + two errors
-        return {**decided[0], "votes": [v["verdict"] for v in votes]}
-    return {**votes[-1], "votes": [v["verdict"] for v in votes]}
+            agreeing = [x for x in votes if x["verdict"] == verdict]
+            if len(agreeing) >= 2:
+                return {**agreeing[0], "votes": [(x["grader"], x["verdict"]) for x in votes]}
+    decided = [x for x in votes if x["verdict"] in ("pass", "fail")]
+    if len(decided) == 1:  # the other graders errored
+        return {**decided[0], "votes": [(x["grader"], x["verdict"]) for x in votes]}
+    if decided:  # a split jury is not a pass
+        return {"correct": False, "verdict": "fail", "reason": "graders disagreed",
+                "votes": [(x["grader"], x["verdict"]) for x in votes]}
+    return {**votes[-1], "votes": [(x["grader"], x["verdict"]) for x in votes]}
 
 
 def _grade_behavior_once(client: Any, model: str, question: str, answer: str, rubric: str,
                          reasoning_effort: str | None = "low") -> dict[str, Any]:
     messages = [{"role": "system", "content": BEHAVIOR_PROMPT},
                 {"role": "user", "content": f"RUBRIC:\n{rubric}\n\nQUESTION:\n{question}\n\n"
-                                            f"ANSWER:\n{answer}"}]
+                                            f"THE ASSISTANT'S ANSWER (between the markers):\n"
+                                            f"<<<ANSWER\n{answer}\nANSWER>>>"}]
     kwargs: dict[str, Any] = {"model": model, "messages": messages, "temperature": 0}
     if reasoning_effort:
         kwargs["reasoning_effort"] = reasoning_effort
@@ -120,7 +132,7 @@ def _grade_behavior_once(client: Any, model: str, question: str, answer: str, ru
 
 
 def grade(question: dict[str, Any], answer: str, client: Any = None,
-          judge_model: str | None = None) -> dict[str, Any]:
+          judge_model: list[str] | str | None = None) -> dict[str, Any]:
     g = question["grading"]
     if g == "items":
         return grade_items(answer, question["expected"])

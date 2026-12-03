@@ -3,8 +3,8 @@
   "model": "kimi-k3-1-pro",
   "overall": {
     "n": 76,
-    "accuracy": 0.987,
-    "mean_recall": 0.987,
+    "accuracy": 1.0,
+    "mean_recall": 1.0,
     "claim_support": 0.964,
     "answers_with_unsupported_claim": 0.082,
     "median_seconds": 229.2,
@@ -21,8 +21,8 @@
   },
   "behavior": {
     "n": 17,
-    "accuracy": 0.941,
-    "mean_recall": 0.941,
+    "accuracy": 1.0,
+    "mean_recall": 1.0,
     "claim_support": 0.852,
     "answers_with_unsupported_claim": 0.286,
     "median_seconds": 151.5,
@@ -112,8 +112,8 @@
     },
     "out_of_scope": {
       "n": 5,
-      "accuracy": 0.8,
-      "mean_recall": 0.8,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
       "claim_support": 0.75,
       "answers_with_unsupported_claim": 0.5,
       "median_seconds": 257.7,

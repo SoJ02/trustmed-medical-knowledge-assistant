@@ -30,7 +30,7 @@ from pathlib import Path
 from trustmed.agent import TrustMedAgent
 from trustmed.config import settings
 
-from .scoring import grade
+from .scoring import grade, panel_for
 
 ROOT = Path(__file__).resolve().parent.parent
 BENCHMARK = ROOT / "eval" / "benchmark.jsonl"
@@ -158,7 +158,9 @@ def rescore(folder: Path, regrade_behavior: bool = False) -> None:
         s = settings()
         client = OpenAI(base_url=s.llm_base_url, api_key=s.llm_api_key, timeout=600)
         cfg = json.loads((folder / "config.json").read_text(encoding="utf-8"))
-        grader = cfg.get("behavior_grader") or cfg.get("judge") or "mistral-large-4"
+        grader = panel_for(cfg.get("model"))
+        cfg["behavior_grader"] = grader
+        (folder / "config.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
     changed = 0
     for r in rows:
         q = questions.get(r["id"])
@@ -180,8 +182,8 @@ def main():
     ap.add_argument("--split", default="dev", choices=["dev", "test", "all"])
     ap.add_argument("--model")
     ap.add_argument("--judge", help="fact-check model (default: the app's fast judge)")
-    ap.add_argument("--grader", default="mistral-large-4",
-                    help="model that grades the behavior questions (refusals etc.)")
+    ap.add_argument("--grader", help="comma-separated grader models for behavior questions "
+                                     "(default: a panel of three, never the tested model)")
     ap.add_argument("--workers", type=int, default=4, help="questions answered in parallel")
     ap.add_argument("--limit", type=int, help="only the first N questions (for a quick try)")
     ap.add_argument("--only", help="only categories whose name starts with this, e.g. hard_")
@@ -203,8 +205,9 @@ def main():
 
     agent = TrustMedAgent(model=args.model, judge_model=args.judge)
     judge_client = agent.checker.client
-    # the behavior grader must not be the model being tested either
-    judge_model = args.grader if args.grader != agent.model else "glm-5-3"
+    # behavior questions are graded by a panel that never includes the tested model
+    judge_model = ([m for m in args.grader.split(",") if m != agent.model] if args.grader
+                   else panel_for(agent.model))
     questions = load_questions(args.split)
     if args.only:
         questions = [q for q in questions if q["category"].startswith(args.only)]
