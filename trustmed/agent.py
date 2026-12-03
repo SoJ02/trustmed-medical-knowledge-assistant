@@ -134,6 +134,7 @@ class AgentResult:
     completion_tokens: int = 0
     hit_step_limit: bool = False
     verification: Any = None  # trustmed.verify.Verification, if the fact-checker ran
+    trust: dict[str, Any] | None = None  # trustmed.trust.TrustScorer output
 
     @property
     def grounded(self) -> bool:
@@ -278,5 +279,8 @@ class TrustMedAgent:
             evidence = [{"tool": c.name, "arguments": c.arguments, "result": c.result}
                         for c in result.tool_calls]
             result.verification = self.checker.check(question, result.answer, evidence)
+            if not result.verification.error:
+                from .trust import TrustScorer, record_from_result
+                result.trust = TrustScorer().score(record_from_result(result))
         result.seconds = round(time.perf_counter() - start, 2)
         return result

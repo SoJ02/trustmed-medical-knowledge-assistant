@@ -70,10 +70,17 @@ def main():
     ap.add_argument("folders", nargs="*")
     ap.add_argument("--judge", required=True)
     ap.add_argument("--bakeoff", action="store_true", help="use the latest run of each bake-off model")
+    ap.add_argument("--latest", help="use the latest run of this model (with --split)")
+    ap.add_argument("--split", default="dev")
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
 
     folders = [Path(f) for f in args.folders]
+    if args.latest:
+        run = latest_run(args.latest, args.split)
+        if not run:
+            raise SystemExit(f"No {args.split} run found for {args.latest}")
+        folders.append(run)
     if args.bakeoff:
         folders += [r for m in DEFAULT_MODELS if (r := latest_run(m, "dev"))]
     from openai import OpenAI
@@ -123,7 +130,9 @@ def main():
                 if c["verdict"] != "supported":
                     lines.append(f"- `{d['id']}`: {c['claim']} — *{c['reason']}*")
         lines.append("")
-    path = RESULTS / f"bakeoff-dev-grounding-{args.judge}.md"
+    name = (f"grounding-{folders[0].name}-{args.judge}.md" if len(folders) == 1
+            else f"bakeoff-dev-grounding-{args.judge}.md")
+    path = RESULTS / name
     path.write_text("\n".join(lines), encoding="utf-8")
     print("\n" + "\n".join(lines[:4 + len(table)]) + f"\n\nFull report: {path.relative_to(ROOT)}")
 

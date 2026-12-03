@@ -379,4 +379,5 @@ class DrugGraph:
             ORDER BY product_count DESC, name LIMIT $limit""",
             rx=ing["rxcui"], limit=int(limit))
         return {"ok": True, "ingredient": {"rxcui": ing["rxcui"], "name": ing["name"]},
-                "partners": rows}
+                "partners": rows,
+                "note": "product_count counts generic (non-branded) combination products."}

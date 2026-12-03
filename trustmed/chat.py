@@ -48,6 +48,9 @@ def show(result: AgentResult, trace: bool) -> None:
                 for c in v.claims:
                     if c.verdict == "supported":
                         print(f"    ok: {c.claim}")
+    t = result.trust
+    if t:
+        print(f"  TRUST: {t['score']}/100 ({t['label']}) - " + "; ".join(t["reasons"]))
     if result.hit_step_limit:
         print("  Note: hit the tool-call step limit")
     print(f"  Model: {result.model} | {result.seconds}s | "
