@@ -381,3 +381,132 @@ class DrugGraph:
         return {"ok": True, "ingredient": {"rxcui": ing["rxcui"], "name": ing["name"]},
                 "partners": rows,
                 "note": "product_count counts generic (non-branded) combination products."}
+
+
+# ======================================================================
+# MED-RT: drug classes and drug-condition relationships
+# (added by kg/build_medrt_csvs.py; see MED-RT notes in the tool docstrings)
+# ======================================================================
+MEDRT_NOTE = ("From MED-RT (VA/NLM reference terminology). 'may treat' / 'may prevent' are "
+              "reference links, not a complete or official list of FDA-approved uses; "
+              "'contraindicated with' lists conditions, not drug-drug interactions.")
+CLASS_TYPE_LABEL = {"EPC": "FDA established pharmacologic class", "MoA": "mechanism of action",
+                    "PE": "physiologic effect", "TC": "therapeutic category"}
+
+
+def _lucene(text: str) -> str:
+    parts = []
+    for tok in re.findall(r"[a-z0-9.%/-]+", _norm(text)):
+        tok = _LUCENE_SPECIAL.sub(r"\\\1", tok)
+        parts.append(f"{tok}~" if tok.isalpha() and len(tok) >= 5 else tok)
+    return " ".join(parts)
+
+
+def _find_named(graph: "DrugGraph", label: str, text: str, limit: int = 5) -> list[dict]:
+    """Exact (case-insensitive) name/synonym match first, then typo-tolerant search."""
+    t = _norm(text)
+    exact = graph._run(f"""
+        MATCH (n:{label})
+        WHERE n.name_lower = $t OR $t IN coalesce(n.names_lower, [])
+        RETURN n AS node, 1.0 AS score LIMIT $limit""", t=t, limit=limit)
+    if exact:
+        return [{**r["node"], "match": "exact"} for r in exact]
+    q = _lucene(text)
+    if not q:
+        return []
+    rows = graph._run(f"""
+        CALL db.index.fulltext.queryNodes('class_condition_names', $q) YIELD node, score
+        WHERE node:{label}
+        RETURN node, score LIMIT $limit""", q=q, limit=limit)
+    return [{**r["node"], "match": "fuzzy"} for r in rows]
+
+
+def _get_drug_classes(self, ingredient_rxcui: str) -> dict[str, Any]:
+    """FDA pharmacologic class, mechanism of action, therapeutic category and physiologic
+    effects of an ingredient (MED-RT)."""
+    ing, err = self._as_ingredient(ingredient_rxcui)
+    if err:
+        return _fail(err)
+    rows = self._run("""
+        MATCH (:Ingredient {rxcui:$rx})-[r:IN_CLASS]->(c:DrugClass)
+        RETURN c.nui AS nui, c.display_name AS name, c.class_type AS class_type,
+               r.source AS source ORDER BY class_type, name""", rx=ing["rxcui"])
+    out: dict[str, Any] = {"ok": True, "ingredient": {"rxcui": ing["rxcui"], "name": ing["name"]}}
+    for key, ct in [("fda_class", "EPC"), ("mechanism_of_action", "MoA"),
+                    ("therapeutic_category", "TC"), ("physiologic_effects", "PE")]:
+        items = [{"nui": r["nui"], "name": r["name"]} for r in rows if r["class_type"] == ct]
+        out[key] = items[:15]
+    if not rows:
+        out["note"] = "MED-RT has no class information for this ingredient."
+    else:
+        out["note"] = "From MED-RT; the FDA class (EPC) comes from FDA structured product labels."
+    return out
+
+
+def _find_drugs_in_class(self, class_name: str, limit: int = 50) -> dict[str, Any]:
+    """Ingredients in a drug class, e.g. 'ACE inhibitor', 'statin', 'NSAID', 'Biguanide'.
+    Prefers the FDA class (EPC); includes narrower subclasses."""
+    found = _find_named(self, "DrugClass", class_name, limit=10)
+    if not found:
+        return _fail(f"No drug class found matching '{class_name}'.")
+    rank = {"EPC": 0, "MoA": 1, "TC": 2, "PE": 3}
+    found.sort(key=lambda c: (c["match"] != "exact", rank.get(c["class_type"], 9)))
+    best = found[0]
+    rows = self._run("""
+        MATCH (c:DrugClass {nui:$nui})<-[:SUBCLASS_OF*0..3]-(sub:DrugClass)<-[:IN_CLASS]-(i:Ingredient)
+        RETURN DISTINCT i.rxcui AS rxcui, i.name AS name ORDER BY name""", nui=best["nui"])
+    return {"ok": True,
+            "drug_class": {"nui": best["nui"], "name": best["display_name"],
+                           "class_type": CLASS_TYPE_LABEL.get(best["class_type"], best["class_type"]),
+                           "match": best["match"]},
+            "other_matching_classes": [{"nui": c["nui"], "name": c["display_name"],
+                                        "class_type": CLASS_TYPE_LABEL.get(c["class_type"])}
+                                       for c in found[1:5]],
+            "total": len(rows), "ingredients": rows[: max(1, int(limit))],
+            "truncated": len(rows) > limit, "note": "From MED-RT."}
+
+
+def _get_conditions(self, ingredient_rxcui: str) -> dict[str, Any]:
+    """Conditions an ingredient may treat or prevent, and conditions it is
+    contraindicated with, according to MED-RT."""
+    ing, err = self._as_ingredient(ingredient_rxcui)
+    if err:
+        return _fail(err)
+    rows = self._run("""
+        MATCH (:Ingredient {rxcui:$rx})-[r:MAY_TREAT|MAY_PREVENT|CONTRAINDICATED_WITH]->(c:Condition)
+        RETURN type(r) AS rel, c.mesh_id AS mesh_id, c.name AS name ORDER BY name""",
+        rx=ing["rxcui"])
+    group = lambda rel: [{"mesh_id": r["mesh_id"], "name": r["name"]} for r in rows if r["rel"] == rel]
+    return {"ok": True, "ingredient": {"rxcui": ing["rxcui"], "name": ing["name"]},
+            "may_treat": group("MAY_TREAT"), "may_prevent": group("MAY_PREVENT"),
+            "contraindicated_with": group("CONTRAINDICATED_WITH"), "note": MEDRT_NOTE}
+
+
+def _find_drugs_for_condition(self, condition: str, relation: str = "may_treat",
+                              limit: int = 50) -> dict[str, Any]:
+    """Ingredients that MED-RT links to a condition. relation: 'may_treat',
+    'may_prevent' or 'contraindicated_with'."""
+    rel = {"may_treat": "MAY_TREAT", "may_prevent": "MAY_PREVENT",
+           "contraindicated_with": "CONTRAINDICATED_WITH"}.get(relation)
+    if not rel:
+        return _fail("relation must be 'may_treat', 'may_prevent' or 'contraindicated_with'.")
+    found = _find_named(self, "Condition", condition, limit=5)
+    if not found:
+        return _fail(f"No condition found matching '{condition}'. Try the medical name "
+                     "(e.g. 'Hypertension' rather than 'high blood pressure').")
+    best = found[0]
+    rows = self._run(f"""
+        MATCH (i:Ingredient)-[:{rel}]->(:Condition {{mesh_id:$m}})
+        RETURN i.rxcui AS rxcui, i.name AS name ORDER BY name""", m=best["mesh_id"])
+    return {"ok": True, "condition": {"mesh_id": best["mesh_id"], "name": best["name"],
+                                      "match": best["match"]},
+            "other_matching_conditions": [{"mesh_id": c["mesh_id"], "name": c["name"]}
+                                          for c in found[1:5]],
+            "relation": relation, "total": len(rows), "ingredients": rows[: max(1, int(limit))],
+            "truncated": len(rows) > limit, "note": MEDRT_NOTE}
+
+
+DrugGraph.get_drug_classes = _get_drug_classes
+DrugGraph.find_drugs_in_class = _find_drugs_in_class
+DrugGraph.get_conditions = _get_conditions
+DrugGraph.find_drugs_for_condition = _find_drugs_for_condition

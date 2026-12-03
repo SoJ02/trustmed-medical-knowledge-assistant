@@ -68,7 +68,11 @@ def describe(kind: str, data: dict[str, Any]) -> str | None:
             return f"Looking up “{args.get('text', '')}”"
         labels = {"get_drug_info": "Getting details", "find_products": "Finding products",
                   "find_substitutes": "Finding substitutes", "get_strengths": "Checking strengths",
-                  "get_brands": "Finding brands", "get_combination_partners": "Checking combinations"}
+                  "get_brands": "Finding brands", "get_combination_partners": "Checking combinations",
+                  "get_drug_classes": "Checking drug classes (MED-RT)",
+                  "find_drugs_in_class": "Finding drugs in the class (MED-RT)",
+                  "get_conditions": "Checking what it may treat (MED-RT)",
+                  "find_drugs_for_condition": "Finding drugs for the condition (MED-RT)"}
         return labels.get(name, f"Running {name}") + "…"
     if kind == "tool_end":
         r = data.get("result") or {}

@@ -252,6 +252,10 @@ function describeStep(step, byId) {
     case "get_strengths": return `Checked available strengths of ${what}`;
     case "get_brands": return `Found brand names for ${what}`;
     case "get_combination_partners": return `Checked what ${what} is combined with`;
+    case "get_drug_classes": return `Checked the drug classes of ${what} (MED-RT)`;
+    case "find_drugs_in_class": return `Found drugs in the class “${a.class_name || ""}” (MED-RT)`;
+    case "get_conditions": return `Checked what ${what} may treat or is contraindicated with (MED-RT)`;
+    case "find_drugs_for_condition": return `Found drugs linked to “${a.condition || ""}” (MED-RT)`;
     default: return `${TOOL_LABELS[step.tool] || step.tool}${what ? ": " + what : ""}`;
   }
 }

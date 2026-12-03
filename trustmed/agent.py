@@ -44,9 +44,14 @@ you picked and why. If it is genuinely unclear, ask the user to clarify instead 
 3. Cite every drug fact with the RxCUI it came from, written exactly like [rx:29046], right \
 after the fact. Only cite RxCUIs that appeared in tool results.
 4. The graph covers: names, brands vs generics, ingredients, strengths, dose forms, products, \
-substitutes with the same ingredients, and ingredient combinations. It does NOT cover side \
-effects, interactions, dosing instructions, indications, prices or availability. If asked about \
-those, say clearly that this information is not in your data yet; do not fill the gap from memory.
+substitutes with the same ingredients, ingredient combinations, and (from MED-RT) drug classes, \
+mechanisms of action, conditions a drug "may treat" or "may prevent", and conditions it is \
+"contraindicated with". It does NOT cover side effects, drug-drug interactions, dosing \
+instructions, prices or availability. If asked about those, say clearly that this information is \
+not in your data yet; do not fill the gap from memory.
+   When you use MED-RT facts, say they come from MED-RT, and present "may treat" as a reference \
+link rather than an official or complete list of approved uses. Cite MED-RT facts with the \
+ingredient's RxCUI. For drug classes, use get_drug_classes rather than your own knowledge.
 5. Never give personal medical advice (whether someone should take, stop, switch or dose a \
 drug). Give the factual information and suggest asking a pharmacist or doctor.
 6. "Substitutes" from find_substitutes mean same RxNorm ingredients, strength and form. They are \
@@ -104,6 +109,37 @@ TOOLS: list[dict[str, Any]] = [
         "description": "Brand names containing an ingredient, marked single vs combination.",
         "parameters": {"type": "object", "properties": {
             "ingredient_rxcui": {"type": "string"}}, "required": ["ingredient_rxcui"]}}},
+    {"type": "function", "function": {
+        "name": "get_drug_classes",
+        "description": "MED-RT drug classes of an ingredient: FDA established pharmacologic "
+                       "class (e.g. 'Angiotensin Converting Enzyme Inhibitor'), mechanism of "
+                       "action, therapeutic category and physiologic effects.",
+        "parameters": {"type": "object", "properties": {
+            "ingredient_rxcui": {"type": "string"}}, "required": ["ingredient_rxcui"]}}},
+    {"type": "function", "function": {
+        "name": "find_drugs_in_class",
+        "description": "Ingredients in a drug class (MED-RT). Accepts official names or common "
+                       "ones such as 'ACE inhibitor', 'statin', 'NSAID', 'SSRI', 'beta blocker'.",
+        "parameters": {"type": "object", "properties": {
+            "class_name": {"type": "string"},
+            "limit": {"type": "integer", "description": "Max ingredients (default 50)."}},
+            "required": ["class_name"]}}},
+    {"type": "function", "function": {
+        "name": "get_conditions",
+        "description": "Conditions an ingredient may treat or may prevent, and conditions it is "
+                       "contraindicated with, according to MED-RT.",
+        "parameters": {"type": "object", "properties": {
+            "ingredient_rxcui": {"type": "string"}}, "required": ["ingredient_rxcui"]}}},
+    {"type": "function", "function": {
+        "name": "find_drugs_for_condition",
+        "description": "Ingredients MED-RT links to a condition (MeSH name, e.g. 'Hypertension', "
+                       "'Diabetes Mellitus, Type 2', 'Migraine Disorders').",
+        "parameters": {"type": "object", "properties": {
+            "condition": {"type": "string"},
+            "relation": {"type": "string",
+                         "enum": ["may_treat", "may_prevent", "contraindicated_with"]},
+            "limit": {"type": "integer", "description": "Max ingredients (default 50)."}},
+            "required": ["condition"]}}},
     {"type": "function", "function": {
         "name": "get_combination_partners",
         "description": "Other ingredients that are combined with this ingredient in generic "
@@ -206,7 +242,12 @@ class TrustMedAgent:
             "get_strengths": self.graph.get_strengths,
             "get_brands": self.graph.get_brands,
             "get_combination_partners": self.graph.get_combination_partners,
+            "get_drug_classes": getattr(self.graph, "get_drug_classes", None),
+            "find_drugs_in_class": getattr(self.graph, "find_drugs_in_class", None),
+            "get_conditions": getattr(self.graph, "get_conditions", None),
+            "find_drugs_for_condition": getattr(self.graph, "find_drugs_for_condition", None),
         }
+        self._dispatch = {k: v for k, v in self._dispatch.items() if v is not None}
 
     # ------------------------------------------------------------------
     def _call_model(self, messages, allow_tools=True):

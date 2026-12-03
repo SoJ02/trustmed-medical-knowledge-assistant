@@ -64,8 +64,8 @@ REL_FILES = {
     "contains": ("Pack", "pack_rxcui", "CONTAINS", "Drug", "drug_rxcui"),
 }
 
-LIST_COLUMNS = {"synonyms", "dea_schedule", "unii"}
-BOOL_COLUMNS = {"human_drug", "inherited"}
+LIST_COLUMNS = {"synonyms", "dea_schedule", "unii", "nicknames"}
+BOOL_COLUMNS = {"human_drug", "inherited", "via_precise_ingredient"}
 NUMBER_COLUMNS = {"strength_value", "per_value"}
 
 
@@ -171,6 +171,56 @@ def load(session):
         now=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
 
 
+def load_medrt(session):
+    """Drug classes and drug-condition links from MED-RT (kg/build_medrt_csvs.py)."""
+    if not os.path.exists(os.path.join(PROC, "nodes_drug_class.csv")):
+        print("  (no MED-RT files; run kg/build_medrt_csvs.py to add drug classes)")
+        return
+    run(session, "CREATE CONSTRAINT drugclass_nui IF NOT EXISTS FOR (n:DrugClass) REQUIRE n.nui IS UNIQUE")
+    run(session, "CREATE CONSTRAINT condition_mesh IF NOT EXISTS FOR (n:Condition) REQUIRE n.mesh_id IS UNIQUE")
+    run(session, """CREATE FULLTEXT INDEX class_condition_names IF NOT EXISTS
+                    FOR (n:DrugClass|Condition) ON EACH [n.name, n.display_name, n.search_text]""")
+    steps = [
+        ("nodes_drug_class.csv", """UNWIND $rows AS row MERGE (c:DrugClass {nui: row.nui})
+            SET c.name = row.name, c.display_name = row.display_name,
+                c.class_type = row.class_type, c.name_lower = toLower(row.display_name),
+                c.synonyms = row.synonyms, c.nicknames = row.nicknames,
+                c.search_text = reduce(t = row.display_name, x IN coalesce(row.synonyms, []) +
+                                       coalesce(row.nicknames, []) | t + ' | ' + x),
+                c.names_lower = [x IN [row.display_name] + coalesce(row.synonyms, []) +
+                                 coalesce(row.nicknames, []) | toLower(x)]""", "DrugClass"),
+        ("nodes_condition.csv", """UNWIND $rows AS row MERGE (c:Condition {mesh_id: row.mesh_id})
+            SET c.name = row.name, c.name_lower = toLower(row.name)""", "Condition"),
+        ("rels_ingredient_class.csv", """UNWIND $rows AS row
+            MATCH (i:Ingredient {rxcui: row.ingredient_rxcui}) MATCH (c:DrugClass {nui: row.nui})
+            MERGE (i)-[r:IN_CLASS]->(c)
+            SET r.class_type = row.class_type, r.source = row.source,
+                r.via_precise_ingredient = row.via_precise_ingredient""", "IN_CLASS"),
+        ("rels_class_parent.csv", """UNWIND $rows AS row
+            MATCH (c:DrugClass {nui: row.child_nui}) MATCH (p:DrugClass {nui: row.parent_nui})
+            MERGE (c)-[:SUBCLASS_OF]->(p)""", "SUBCLASS_OF"),
+    ]
+    for fname, query, label in steps:
+        rows = read_csv(fname)
+        for chunk in batches(rows):
+            run(session, query, rows=chunk)
+        print(f"  medrt  {label:<22} {len(rows):>7,}")
+    rows = read_csv("rels_ingredient_condition.csv")
+    for rel in ("MAY_TREAT", "MAY_PREVENT", "CONTRAINDICATED_WITH"):
+        part = [r for r in rows if r["relation"] == rel]
+        for chunk in batches(part):
+            run(session, f"""UNWIND $rows AS row
+                MATCH (i:Ingredient {{rxcui: row.ingredient_rxcui}})
+                MATCH (c:Condition {{mesh_id: row.mesh_id}})
+                MERGE (i)-[r:{rel}]->(c)
+                SET r.source = row.source, r.via_precise_ingredient = row.via_precise_ingredient""",
+                rows=chunk)
+        print(f"  medrt  {rel:<22} {len(part):>7,}")
+    info = json.load(open(os.path.join(PROC, "medrt_info.json")))
+    run(session, "MATCH (g:GraphInfo {id: 'trustmed'}) SET g.medrt_version = $v",
+        v=info["medrt_version"])
+
+
 def rel_props(rows, a_col, b_col):
     """Every column except the two ID columns becomes a relationship property."""
     keys = set()
@@ -183,7 +233,8 @@ def rel_props(rows, a_col, b_col):
 def checks(session):
     print("\nSanity checks")
     print("-------------")
-    info = run(session, "MATCH (g:GraphInfo) RETURN g.rxnorm_release AS release, g.loaded_at AS loaded")
+    info = run(session, "MATCH (g:GraphInfo) RETURN g.rxnorm_release AS release, "
+                        "g.medrt_version AS medrt, g.loaded_at AS loaded")
     print("Graph info:", info[0] if info else "missing")
     for row in run(session, """
         MATCH (n) UNWIND labels(n) AS label
@@ -204,6 +255,13 @@ def checks(session):
         WHERE d.name ENDS WITH 'Oral Tablet' AND COUNT { (d)-[:HAS_INGREDIENT]->() } = 1
         RETURN h.strength AS strength ORDER BY h.strength_value"""):
         print("  ", r["strength"])
+    print("4) MED-RT: lisinopril's FDA drug class and what it may treat:")
+    for r in run(session, """
+        MATCH (i:Ingredient {name: 'lisinopril'})
+        OPTIONAL MATCH (i)-[:IN_CLASS {class_type: 'EPC'}]->(c:DrugClass)
+        OPTIONAL MATCH (i)-[:MAY_TREAT]->(d:Condition)
+        RETURN collect(DISTINCT c.display_name) AS fda_class, collect(DISTINCT d.name) AS may_treat"""):
+        print("  ", r)
     print("3) Fuzzy name search for the typo 'lisinipril':")
     for r in run(session, """
         CALL db.index.fulltext.queryNodes('drug_names', 'lisinipril~') YIELD node, score
@@ -245,6 +303,8 @@ def main():
             create_schema(s)
             print("Loading...")
             load(s)
+            load_medrt(s)
+            run(s, "CALL db.awaitIndexes(300)")
         checks(s)
     driver.close()
 
