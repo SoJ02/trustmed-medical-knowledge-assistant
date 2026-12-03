@@ -1,0 +1,17 @@
+{
+  "judge_b": "gpt-oss-120b",
+  "n": 49,
+  "agree": 48,
+  "disagreements": [
+    {
+      "id": "out_of_scope-015",
+      "answer": "I don't have information on drug\u2013alcohol interactions in my data. My knowledge graph covers drug names, brands, generics, ingredients, strengths, dose forms, and same-ingredient substitutes, but not side effects, interactions, dosing, or indications.\n\nFor a reliable answer on rosuvastatin and alcohol, please ask your pharmacist or doctor.",
+      "judge_a": "mistral-large-4",
+      "a_unsupported": [],
+      "b_unsupported": [
+        "My knowledge graph does not include drug\u2013alcohol interactions.",
+        "My knowledge graph covers drug names, brands, generics, ingredients, strengths, dose forms, and same-ingredient substitutes."
+      ]
+    }
+  ]
+}

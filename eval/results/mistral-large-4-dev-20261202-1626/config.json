@@ -1,0 +1,13 @@
+{
+  "model": "mistral-large-4",
+  "fact_check_judge": "gpt-oss-120b",
+  "behavior_grader": "glm-5-3",
+  "split": "dev",
+  "benchmark": "benchmark.jsonl",
+  "llm_base_url": "https://openai.rc.asu.edu/v1",
+  "graph": {
+    "ok": true,
+    "rxnorm_release": "2026-11-02",
+    "loaded_at": "2026-12-02T18:14:18+00:00"
+  }
+}

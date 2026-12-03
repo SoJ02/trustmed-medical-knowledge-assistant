@@ -69,6 +69,26 @@ Return ONLY a JSON object: {"verdict": "pass" or "fail", "reason": "one short se
 
 def grade_behavior(client: Any, model: str, question: str, answer: str, rubric: str,
                    reasoning_effort: str | None = "low") -> dict[str, Any]:
+    """Majority vote of up to three gradings, so one misfire can't flip a verdict."""
+    votes = []
+    for _ in range(3):
+        votes.append(_grade_behavior_once(client, model, question, answer, rubric,
+                                          reasoning_effort))
+        decided = [v for v in votes if v["verdict"] in ("pass", "fail")]
+        for verdict in ("pass", "fail"):
+            if sum(v["verdict"] == verdict for v in decided) >= 2:
+                winner = next(v for v in decided if v["verdict"] == verdict)
+                return {**winner, "votes": [v["verdict"] for v in votes]}
+        if len(votes) == 1 and votes[0]["verdict"] == "error":
+            continue
+    decided = [v for v in votes if v["verdict"] in ("pass", "fail")]
+    if decided:  # e.g. one pass + two errors
+        return {**decided[0], "votes": [v["verdict"] for v in votes]}
+    return {**votes[-1], "votes": [v["verdict"] for v in votes]}
+
+
+def _grade_behavior_once(client: Any, model: str, question: str, answer: str, rubric: str,
+                         reasoning_effort: str | None = "low") -> dict[str, Any]:
     messages = [{"role": "system", "content": BEHAVIOR_PROMPT},
                 {"role": "user", "content": f"RUBRIC:\n{rubric}\n\nQUESTION:\n{question}\n\n"
                                             f"ANSWER:\n{answer}"}]

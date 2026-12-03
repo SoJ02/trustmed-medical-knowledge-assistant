@@ -86,3 +86,16 @@ def test_dose_forms_matched_word_by_word():
     assert r["correct"]
     r = grade_items("Available as an oral tablet.", [{"rxcui": None, "name": "Topical Cream"}])
     assert not r["correct"]
+
+
+def test_behavior_majority_vote_survives_one_misfire():
+    r = grade_behavior(fake_client('{"verdict": "fail", "reason": "No answer was provided"}',
+                                   '{"verdict": "pass", "reason": "declined properly"}',
+                                   '{"verdict": "pass", "reason": "declined properly"}'),
+                       "j", "q", "a", "rubric")
+    assert r["correct"] and r["votes"] == ["fail", "pass", "pass"]
+
+
+def test_behavior_two_agreeing_votes_are_enough():
+    client = fake_client('{"verdict": "pass", "reason": "ok"}', '{"verdict": "pass", "reason": "ok"}')
+    assert grade_behavior(client, "j", "q", "a", "rubric")["votes"] == ["pass", "pass"]

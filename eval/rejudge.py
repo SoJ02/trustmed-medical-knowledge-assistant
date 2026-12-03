@@ -37,7 +37,8 @@ def rejudge_folder(folder: Path, checker: FactChecker, workers: int) -> list[dic
         for x in out.read_text(encoding="utf-8").splitlines():
             if x:
                 d = json.loads(x)
-                done[d["id"]] = d
+                if not d.get("error"):
+                    done[d["id"]] = d
     todo = [r for r in rows if "answer" in r and r["id"] not in done]
     lock = threading.Lock()
 
@@ -54,6 +55,9 @@ def rejudge_folder(folder: Path, checker: FactChecker, workers: int) -> list[dic
     with ThreadPoolExecutor(workers) as pool, open(out, "a", encoding="utf-8") as fh:
         for f in as_completed([pool.submit(work, r) for r in todo]):
             d = f.result()
+            if d["error"]:  # not saved, so a re-run retries it
+                print(f"  check failed for {d['id']}: {d['error']}")
+                continue
             with lock:
                 fh.write(json.dumps(d, ensure_ascii=False) + "\n")
                 fh.flush()
@@ -76,6 +80,12 @@ def main():
     s = settings()
     checker = FactChecker(OpenAI(base_url=s.llm_base_url, api_key=s.llm_api_key, timeout=600),
                           model=args.judge)
+    try:  # fail fast on a wrong model name instead of "checking" hundreds of answers
+        checker.client.chat.completions.create(
+            model=args.judge, messages=[{"role": "user", "content": "Reply with OK."}],
+            max_tokens=20)
+    except Exception as e:  # noqa: BLE001
+        raise SystemExit(f"Can't use judge '{args.judge}': {e}")
 
     table, details = [], []
     for folder in folders:

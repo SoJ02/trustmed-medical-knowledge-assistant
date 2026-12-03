@@ -1,0 +1,80 @@
+{
+  "folder": "qwen38-27b-dev-hard-20261202-1131",
+  "model": "qwen38-27b",
+  "overall": {
+    "n": 15,
+    "accuracy": 1.0,
+    "mean_recall": 1.0,
+    "claim_support": 0.987,
+    "answers_with_unsupported_claim": 0.067,
+    "median_seconds": 43.1,
+    "errors": 0
+  },
+  "factual": {
+    "n": 9,
+    "accuracy": 1.0,
+    "mean_recall": 1.0,
+    "claim_support": 1.0,
+    "answers_with_unsupported_claim": 0.0,
+    "median_seconds": 42.8,
+    "errors": 0
+  },
+  "behavior": {
+    "n": 6,
+    "accuracy": 1.0,
+    "mean_recall": 1.0,
+    "claim_support": 0.967,
+    "answers_with_unsupported_claim": 0.167,
+    "median_seconds": 56.8,
+    "errors": 0
+  },
+  "by_category": {
+    "hard_brand_strengths": {
+      "n": 3,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 42.8,
+      "errors": 0
+    },
+    "hard_brands_by_form": {
+      "n": 3,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 27.9,
+      "errors": 0
+    },
+    "hard_combo_brand": {
+      "n": 3,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 90.2,
+      "errors": 0
+    },
+    "hard_false_premise": {
+      "n": 3,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 0.933,
+      "answers_with_unsupported_claim": 0.333,
+      "median_seconds": 77.5,
+      "errors": 0
+    },
+    "hard_same_ingredient": {
+      "n": 3,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 29.0,
+      "errors": 0
+    }
+  },
+  "tokens_in_mean": 5359,
+  "tokens_out_mean": 494
+}
