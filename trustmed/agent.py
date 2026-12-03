@@ -252,7 +252,18 @@ class TrustMedAgent:
         result.answer, result.verification, result.revised = new_answer, new_v, True
 
     # ------------------------------------------------------------------
-    def ask(self, question: str, history: list[dict[str, Any]] | None = None) -> AgentResult:
+    def ask(self, question: str, history: list[dict[str, Any]] | None = None,
+            on_event: Any = None) -> AgentResult:
+        """Answer one question. `on_event(kind, data)` (optional) is called as work
+        progresses, so a UI can show live steps: "model", "tool_start", "tool_end",
+        "fact_check", "revise", "done"."""
+        def emit(kind, **data):
+            if on_event:
+                try:
+                    on_event(kind, data)
+                except Exception:  # noqa: BLE001  a UI problem must never break answering
+                    pass
+
         start = time.perf_counter()
         messages = [{"role": "system", "content": SYSTEM_PROMPT}]
         messages += history or []
@@ -263,6 +274,7 @@ class TrustMedAgent:
 
         for step in range(MAX_STEPS + 1):
             last_round = step == MAX_STEPS
+            emit("model", step=step)
             resp = self._call_model(messages, allow_tools=not last_round)
             usage = getattr(resp, "usage", None)
             if usage:
@@ -286,7 +298,9 @@ class TrustMedAgent:
             messages.append(_message_to_dict(msg))
             for call in calls:
                 t0 = time.perf_counter()
+                emit("tool_start", name=call.function.name, raw_arguments=call.function.arguments)
                 args, out = self._run_tool(call.function.name, call.function.arguments)
+                emit("tool_end", name=call.function.name, arguments=args, result=out)
                 result.tool_calls.append(ToolCallRecord(
                     call.function.name, args, out, round(time.perf_counter() - t0, 3)))
                 seen |= collect_rxcuis(out)
@@ -298,9 +312,11 @@ class TrustMedAgent:
         if self.checker is not None and result.answer:
             evidence = [{"tool": c.name, "arguments": c.arguments, "result": c.result}
                         for c in result.tool_calls]
+            emit("fact_check")
             result.verification = self.checker.check(question, result.answer, evidence)
             v = result.verification
             if self.revise and not v.error and v.unsupported:
+                emit("revise", flagged=len(v.unsupported))
                 self._check_then_fix(question, result, evidence)
         cited = list(dict.fromkeys(CITATION_RE.findall(result.answer)))
         result.cited_rxcuis = cited
@@ -309,4 +325,5 @@ class TrustMedAgent:
             from .trust import TrustScorer, record_from_result
             result.trust = TrustScorer().score(record_from_result(result))
         result.seconds = round(time.perf_counter() - start, 2)
+        emit("done")
         return result
