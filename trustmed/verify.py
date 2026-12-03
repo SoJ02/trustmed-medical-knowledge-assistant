@@ -27,11 +27,12 @@ BACKUP_JUDGE = "mistral-large-4"
 
 JUDGE_PROMPT = """You check a drug-information ANSWER against the EVIDENCE it was \
 supposed to be based on. The EVIDENCE is the complete list of database tool results \
-the answering assistant saw.
+the answering assistant saw (drug-database records and, for some questions, passages \
+from official FDA drug labels).
 
 Step 1. Split the ANSWER into short, atomic factual claims about drugs: names, \
 ingredients, brands, generics, strengths, dose forms, products, counts, drug classes, \
-uses, effects, mechanisms, etc. Skip greetings, offers to help, statements about what \
+uses, effects, side effects, warnings, interactions, dosing, mechanisms, etc. Skip greetings, offers to help, statements about what \
 the assistant can or cannot do, disclaimers, and advice to ask a pharmacist or doctor. Also \
 skip statements about the search itself (e.g. "I couldn't find X", "these are the only \
 results in the database", "X returned no match"), statements about what the assistant's \
@@ -43,7 +44,9 @@ Step 2. For each claim choose a verdict:
 - "supported": the EVIDENCE states it, or it follows directly from it. Product names in \
 the evidence count as evidence: a strength, dose form or salt form (e.g. "foscarnet sodium") \
 that appears in a product name is supported. Minor rewording, capitalization and units \
-written differently (MG vs mg) do not matter.
+written differently (MG vs mg) do not matter. A claim attributed to the FDA label is \
+supported only if a label passage in the EVIDENCE says it; percentages and doses must \
+match the passage.
 - "unsupported": the EVIDENCE does not state it, EVEN IF it is true in the real world.
 
 Return ONLY a JSON object, no other text:

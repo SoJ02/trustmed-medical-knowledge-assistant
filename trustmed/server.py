@@ -72,7 +72,8 @@ def describe(kind: str, data: dict[str, Any]) -> str | None:
                   "get_drug_classes": "Checking drug classes (MED-RT)",
                   "find_drugs_in_class": "Finding drugs in the class (MED-RT)",
                   "get_conditions": "Checking what it may treat (MED-RT)",
-                  "find_drugs_for_condition": "Finding drugs for the condition (MED-RT)"}
+                  "find_drugs_for_condition": "Finding drugs for the condition (MED-RT)",
+                  "search_drug_label": "Reading the FDA label"}
         return labels.get(name, f"Running {name}") + "…"
     if kind == "tool_end":
         r = data.get("result") or {}
@@ -80,9 +81,11 @@ def describe(kind: str, data: dict[str, Any]) -> str | None:
             return "That lookup didn't work; trying another way"
         if data["name"] == "resolve_drug" and r.get("candidates"):
             return f"Matched: {_names(r, 1)}"
+        if data["name"] == "search_drug_label" and r.get("label"):
+            return f"Found {len(r.get('passages', []))} passages in the label for {r['label']['title']}"
         return None
     if kind == "fact_check":
-        return "Fact-checking every claim against the graph…"
+        return "Fact-checking every claim against the sources…"
     if kind == "revise":
         n = data.get("flagged", 0)
         return f"Removing {n} unsupported statement{'s' if n != 1 else ''}…"
@@ -90,13 +93,33 @@ def describe(kind: str, data: dict[str, Any]) -> str | None:
 
 
 # ---------------------------------------------------------------- result payload
+def _labels_seen(r: AgentResult) -> dict[str, dict[str, Any]]:
+    """label_id -> label details, from the search_drug_label results."""
+    out = {}
+    for c in r.tool_calls:
+        label = (c.result or {}).get("label")
+        if isinstance(label, dict) and label.get("label_id"):
+            out[label["label_id"].lower()] = label
+    return out
+
+
 def payload(r: AgentResult, agent: TrustMedAgent) -> dict[str, Any]:
     cites = []
     for rx in r.cited_rxcuis:
         node = agent.graph._node(rx)
-        cites.append({"rxcui": rx, "name": node["name"] if node else None,
+        cites.append({"kind": "rx", "id": rx, "rxcui": rx,
+                      "name": node["name"] if node else None,
                       "type": node["type"] if node else None,
                       "verified": rx not in r.unsupported_citations})
+    seen_labels = _labels_seen(r)
+    for lid in getattr(r, "cited_labels", []):
+        lab = seen_labels.get(lid, {})
+        cites.append({"kind": "label", "id": lid,
+                      "name": (f"FDA label: {lab['title']}" if lab.get("title") else None),
+                      "type": " · ".join(x for x in (lab.get("type"), lab.get("manufacturer"),
+                                                     lab.get("effective_date")) if x) or None,
+                      "url": lab.get("url") or f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={lid}",
+                      "verified": f"label:{lid}" not in r.unsupported_citations})
 
     def claims(v):
         return [] if v is None else [{"claim": c.claim, "supported": c.verdict == "supported",

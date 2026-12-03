@@ -95,9 +95,22 @@ def test_made_up_citation_is_flagged():
 
 
 def test_no_citations_is_not_grounded():
-    agent, _, _ = make_agent([message(content="Lisinopril is an ACE inhibitor.")])
+    agent, _, _ = make_agent([message(content="Lisinopril is an ACE inhibitor."),
+                              message(content="Lisinopril is an ACE inhibitor.")])
     r = agent.ask("What is lisinopril?")
     assert r.tool_calls == [] and not r.grounded
+
+
+def test_answer_without_lookup_gets_a_reminder():
+    agent, graph, client = make_agent([
+        message(content="Zoloft has a boxed warning."),          # from memory
+        message(tool_calls=[tool_call("c1", "resolve_drug", {"text": "Zestril"})]),
+        message(content="Zestril [rx:196472] ..."),
+    ])
+    r = agent.ask("Does Zestril have a boxed warning?")
+    assert graph.calls == [("resolve_drug", "Zestril")] and r.answer.startswith("Zestril")
+    assert any("without calling any tool" in str(m.get("content"))
+               for m in client.sent[1]["messages"])
 
 
 def test_bad_tool_calls_return_errors_not_crashes():
@@ -124,7 +137,8 @@ def test_step_limit_forces_an_answer():
 
 
 def test_thinking_tags_are_removed():
-    agent, _, _ = make_agent([message(content="<think>hmm</think>Final answer.")])
+    agent, _, _ = make_agent([message(content="<think>hmm</think>Final answer."),
+                              message(content="<think>ok</think>Final answer.")])
     assert agent.ask("q").answer == "Final answer."
 
 
@@ -198,6 +212,7 @@ def test_check_then_fix_removes_flagged_claims():
 
 def test_check_then_fix_keeps_original_if_rewrite_does_not_help():
     client = FakeClient([
+        message(tool_calls=[tool_call("c1", "resolve_drug", {"text": "Zestril"})]),
         message(content="Zestril is an ACE inhibitor."),
         message(content="Zestril is an ACE inhibitor drug."),
     ])
@@ -210,9 +225,11 @@ def test_check_then_fix_keeps_original_if_rewrite_does_not_help():
 
 
 def test_no_rewrite_when_everything_is_supported():
-    client = FakeClient([message(content="Zestril [rx:196472] contains lisinopril.")])
+    client = FakeClient([
+        message(tool_calls=[tool_call("c1", "resolve_drug", {"text": "Zestril"})]),
+        message(content="Zestril [rx:196472] contains lisinopril.")])
     judge = FakeClient([_judge_reply(("Zestril contains lisinopril", "supported"))])
     agent = TrustMedAgent(graph=FakeGraph(), client=client, model="m", judge_client=judge,
                           judge_model="j", revise=True)
     r = agent.ask("What is Zestril?")
-    assert not r.revised and len(client.sent) == 1
+    assert not r.revised and len(client.sent) == 2

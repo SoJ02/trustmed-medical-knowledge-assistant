@@ -64,6 +64,7 @@
            border-radius: 6px; background: var(--accent-soft); color: var(--accent);
            text-decoration: none; font-weight: 650; }
   a.cite:hover { background: var(--accent); color: #fff; }
+  a.cite.label { border-radius: 3px; }
   a.cite.bad { background: var(--low-bg); color: var(--low); }
 
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px;
@@ -130,7 +131,7 @@
       <p>Brand and generic names, ingredients, strengths, dose forms, substitutes and combinations,
          answered from the National Library of Medicine's RxNorm data.</p>
       <div class="how">
-        <div><b>1. Looks it up</b>Every fact comes from a knowledge graph of 34,000 drug concepts, not from memory.</div>
+        <div><b>1. Looks it up</b>Every fact comes from a drug knowledge graph (RxNorm + MED-RT) or the official FDA label, not from memory.</div>
         <div><b>2. Cites it</b>Small numbered tags link each fact to its source record.</div>
         <div><b>3. Checks it</b>A second AI checks every claim; unsupported ones are removed and you get a trust score.</div>
       </div>
@@ -159,10 +160,11 @@ const EXAMPLES = [
   "What are the side effects of lisinopril?",
 ];
 const RXNAV = "https://mor.nlm.nih.gov/RxNav/search?searchBy=RXCUI&searchTerm=";
+const DAILYMED = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=";
 const TOOL_LABELS = {
   resolve_drug: "Looked up a name", get_drug_info: "Got drug details", find_products: "Found products",
   find_substitutes: "Found substitutes", get_strengths: "Checked strengths", get_brands: "Found brands",
-  get_combination_partners: "Checked combinations",
+  get_combination_partners: "Checked combinations", search_drug_label: "Read the FDA label",
 };
 
 // ------------------------------------------------------------------ helpers
@@ -170,13 +172,15 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-/** Inline markdown: **bold**, *italic*, `code`, and [rx:123] citations as numbered chips. */
+/** Inline markdown: **bold**, *italic*, `code`, and [rx:123] / [label:ID] citations as numbered chips.
+ *  cite(id, kind) returns the chip HTML; kind is "rx" or "label". */
 function renderInline(text, cite) {
   let s = escapeHtml(text);
   s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/(^|[^*\w])\*(\S(?:[^*\n]*\S)?)\*(?!\w)/g, "$1<em>$2</em>");
-  s = s.replace(/\[rx:(\d+)\]/g, (_, rx) => cite(rx));
+  s = s.replace(/\[rx:(\d+)\]/g, (_, rx) => cite(rx, "rx"));
+  s = s.replace(/\[label:([0-9a-fA-F-]{8,})\]/g, (_, id) => cite(id.toLowerCase(), "label"));
   return s;
 }
 
@@ -256,6 +260,7 @@ function describeStep(step, byId) {
     case "find_drugs_in_class": return `Found drugs in the class “${a.class_name || ""}” (MED-RT)`;
     case "get_conditions": return `Checked what ${what} may treat or is contraindicated with (MED-RT)`;
     case "find_drugs_for_condition": return `Found drugs linked to “${a.condition || ""}” (MED-RT)`;
+    case "search_drug_label": return `Searched the FDA label of ${what} for “${a.question || ""}”`;
     default: return `${TOOL_LABELS[step.tool] || step.tool}${what ? ": " + what : ""}`;
   }
 }
@@ -329,13 +334,17 @@ function init() {
 
   function renderResult(card, r) {
     card.className = "msg-bot";
-    const numbers = new Map();   // rxcui -> footnote number, in order of first appearance
-    const byId = Object.fromEntries((r.citations || []).map(c => [c.rxcui, c]));
-    const cite = rx => {
-      if (!numbers.has(rx)) numbers.set(rx, numbers.size + 1);
-      const c = byId[rx] || {};
-      const title = `${c.name || "Unknown"} · ${c.type || ""} · RxCUI ${rx}` + (c.verified === false ? " · NOT found in the graph results" : "");
-      return `<a class="cite${c.verified === false ? " bad" : ""}" href="${RXNAV}${rx}" target="_blank" rel="noopener" title="${escapeHtml(title)}">${numbers.get(rx)}</a>`;
+    const numbers = new Map();   // "rx:123" / "label:ID" -> footnote number, in order of first appearance
+    const byKey = Object.fromEntries((r.citations || []).map(c => [`${c.kind || "rx"}:${c.id || c.rxcui}`, c]));
+    const byId = Object.fromEntries((r.citations || []).filter(c => (c.kind || "rx") === "rx").map(c => [c.rxcui, c]));
+    const urlOf = (key, c) => key.startsWith("label:") ? (c.url || DAILYMED + key.slice(6)) : RXNAV + key.slice(3);
+    const idText = key => key.startsWith("label:") ? "FDA label" : `RxCUI ${key.slice(3)}`;
+    const cite = (id, kind = "rx") => {
+      const key = `${kind}:${id}`;
+      if (!numbers.has(key)) numbers.set(key, numbers.size + 1);
+      const c = byKey[key] || {};
+      const title = `${c.name || "Unknown"} · ${c.type || ""} · ${idText(key)}` + (c.verified === false ? " · NOT found in the lookup results" : "");
+      return `<a class="cite${kind === "label" ? " label" : ""}${c.verified === false ? " bad" : ""}" href="${urlOf(key, c)}" target="_blank" rel="noopener" title="${escapeHtml(title)}">${numbers.get(key)}</a>`;
     };
     const answerHtml = renderMarkdown(r.answer, cite);
 
@@ -349,9 +358,11 @@ function init() {
     const checkHtml = claims.length ? `<span class="chip">${supported}/${claims.length} claims verified</span>` : "";
     const fixedHtml = r.revised ? `<span class="chip fixed" title="Statements the fact-checker could not verify were removed">${r.removed.length} removed</span>` : "";
 
-    const sources = [...numbers.keys()].map(rx => {
-      const c = byId[rx] || {};
-      return `<li value="${numbers.get(rx)}"><a href="${RXNAV}${rx}" target="_blank" rel="noopener">${escapeHtml(c.name || "RxCUI " + rx)}</a> <span style="color:var(--muted)">· ${escapeHtml(c.type || "")} · RxCUI ${rx}</span>${c.verified === false ? ' <span class="no">(not in the graph results)</span>' : ""}</li>`;
+    const sources = [...numbers.keys()].map(key => {
+      const c = byKey[key] || {};
+      const isLabel = key.startsWith("label:");
+      const extra = isLabel ? (c.type ? ` · ${c.type}` : "") : ` · ${c.type || ""} · ${idText(key)}`;
+      return `<li value="${numbers.get(key)}"><a href="${urlOf(key, c)}" target="_blank" rel="noopener">${escapeHtml(c.name || idText(key))}</a> <span style="color:var(--muted)">${escapeHtml(extra)}</span>${c.verified === false ? ' <span class="no">(not in the lookup results)</span>' : ""}</li>`;
     }).join("");
     const claimList = claims.map(c => `<li><span class="${c.supported ? "ok" : "no"}">${c.supported ? "✓" : "✗"}</span> ${escapeHtml(c.claim)}${c.supported ? "" : ` <span style="color:var(--muted)">(${escapeHtml(c.reason)})</span>`}</li>`).join("");
     const steps = (r.steps || []).map(s => `<li title="${escapeHtml(s.tool + " " + JSON.stringify(s.arguments))}">${escapeHtml(describeStep(s, byId))}${s.ok ? "" : ' <span class="no">(failed)</span>'}</li>`).join("");
@@ -362,7 +373,7 @@ function init() {
       <div class="meta">${trustHtml}${checkHtml}${fixedHtml}<span>${Math.round(r.seconds)} s</span>
         <button class="toggle" type="button">How I got this ▾</button></div>
       <div class="details">
-        ${sources ? `<section><h5>Sources (RxNorm)</h5><ol>${sources}</ol></section>` : ""}
+        ${sources ? `<section><h5>Sources</h5><ol>${sources}</ol></section>` : ""}
         ${t ? `<section><h5>Why this trust score</h5><ul>${reasons || "<li>No drug facts to check</li>"}</ul></section>` : ""}
         ${claims.length ? `<section><h5>Fact-check by ${escapeHtml(fc.judge)}</h5><ul>${claimList}</ul></section>` : ""}
         ${r.revised ? `<section class="removed"><h5>Removed by the fact-checker</h5><ul>${r.removed.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></section>` : ""}

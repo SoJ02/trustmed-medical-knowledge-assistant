@@ -26,13 +26,17 @@ def show(result: AgentResult, trace: bool) -> None:
     else:
         names = ", ".join(c.name for c in result.tool_calls) or "none"
         print(f"  Tools used: {names}")
-    if not result.cited_rxcuis:
+    n_cites = len(result.cited_rxcuis) + len(result.cited_labels)
+    kinds = f"{len(result.cited_rxcuis)} RxNorm, {len(result.cited_labels)} FDA label"
+    if not n_cites:
         print("  Citations: none")
     elif result.unsupported_citations:
-        print(f"  Citations: {len(result.cited_rxcuis)}, NOT backed by the graph: "
+        print(f"  Citations: {n_cites} ({kinds}), NOT backed by the lookups: "
               f"{result.unsupported_citations}")
     else:
-        print(f"  Citations: {len(result.cited_rxcuis)}, all backed by graph results")
+        print(f"  Citations: {n_cites} ({kinds}), all backed by the lookups")
+    for lid in result.cited_labels:
+        print(f"    label: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={lid}")
     if result.revised:
         ov = result.original_verification
         print(f"  Check-then-fix: the first draft had {len(ov.unsupported)} unsupported "
@@ -46,7 +50,7 @@ def show(result: AgentResult, trace: bool) -> None:
         elif not v.claims:
             print(f"  Fact-check: no drug facts to check  [{v.judge_model}, {v.seconds}s]")
         else:
-            print(f"  Fact-check: {v.supported}/{len(v.claims)} claims supported by the graph"
+            print(f"  Fact-check: {v.supported}/{len(v.claims)} claims supported by the sources"
                   f"  [{v.judge_model}, {v.seconds}s]")
             for c in v.unsupported:
                 print(f"    UNSUPPORTED: {c.claim}  ({c.reason})")

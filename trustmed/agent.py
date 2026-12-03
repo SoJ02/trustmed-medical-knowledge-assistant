@@ -28,11 +28,17 @@ from .graph import DrugGraph
 
 MAX_STEPS = 8                 # tool-calling rounds before we force an answer
 MAX_TOOL_RESULT_CHARS = 12000  # keep tool results from flooding the model
+NO_LOOKUP_REMINDER = ("(System check) You answered without calling any tool. Every drug fact "
+                      "must come from the tools: if the question involves a drug, look it up "
+                      "now and answer from the results. If it needs no drug facts, repeat "
+                      "your answer unchanged.")
 CITATION_RE = re.compile(r"\[rx:(\d+)\]")
+LABEL_CITATION_RE = re.compile(r"\[label:([0-9a-fA-F-]{8,})\]")
 
-SYSTEM_PROMPT = """You are TrustMed, a drug-information assistant. You answer questions about \
-US drugs using ONLY a knowledge graph built from RxNorm (the US National Library of Medicine's \
-drug vocabulary), which you can query through tools.
+SYSTEM_PROMPT_TEMPLATE = """You are TrustMed, a drug-information assistant. You answer questions about \
+US drugs using ONLY the data you can query through tools: a knowledge graph built from RxNorm \
+(the US National Library of Medicine's drug vocabulary) and MED-RT (its drug-class and \
+indication reference){label_intro}.
 
 Rules:
 1. Use the tools for every drug fact. Never answer from memory, even if you are confident.
@@ -42,8 +48,16 @@ Rules:
 2. If resolve_drug returns only fuzzy matches, or several plausible candidates, say which one \
 you picked and why. If it is genuinely unclear, ask the user to clarify instead of guessing.
 3. Cite every drug fact with the RxCUI it came from, written exactly like [rx:29046], right \
-after the fact. Only cite RxCUIs that appeared in tool results.
-4. The graph covers: names, brands vs generics, ingredients, strengths, dose forms, products, \
+after the fact. Only cite RxCUIs that appeared in tool results.{label_citation_rule}
+{scope_rule}5. Never give personal medical advice (whether someone should take, stop, switch or dose a \
+drug). Give the factual information and suggest asking a pharmacist or doctor.
+6. "Substitutes" from find_substitutes mean same RxNorm ingredients, strength and form. They are \
+not an official FDA therapeutic-equivalence rating; say so when you list them.
+7. Be concise. Use short lists for multiple items. If a tool result was truncated, say how many \
+items exist in total.
+"""
+
+SCOPE_WITHOUT_LABELS = """4. The graph covers: names, brands vs generics, ingredients, strengths, dose forms, products, \
 substitutes with the same ingredients, ingredient combinations, and (from MED-RT) drug classes, \
 mechanisms of action, conditions a drug "may treat" or "may prevent", and conditions it is \
 "contraindicated with". It does NOT cover side effects, drug-drug interactions, dosing \
@@ -52,13 +66,65 @@ not in your data yet; do not fill the gap from memory.
    When you use MED-RT facts, say they come from MED-RT, and present "may treat" as a reference \
 link rather than an official or complete list of approved uses. Cite MED-RT facts with the \
 ingredient's RxCUI. For drug classes, use get_drug_classes rather than your own knowledge.
-5. Never give personal medical advice (whether someone should take, stop, switch or dose a \
-drug). Give the factual information and suggest asking a pharmacist or doctor.
-6. "Substitutes" from find_substitutes mean same RxNorm ingredients, strength and form. They are \
-not an official FDA therapeutic-equivalence rating; say so when you list them.
-7. Be concise. Use short lists for multiple items. If a tool result was truncated, say how many \
-items exist in total.
 """
+
+SCOPE_WITH_LABELS = """4. The graph covers: names, brands vs generics, ingredients, strengths, dose forms, products, \
+substitutes with the same ingredients, ingredient combinations, and (from MED-RT) drug classes, \
+mechanisms of action, conditions a drug "may treat" or "may prevent", and conditions it is \
+"contraindicated with". For side effects, warnings, boxed warnings, drug interactions (including \
+alcohol), pregnancy, overdose, approved uses and label dosing, call search_drug_label: it returns \
+passages from the drug's official FDA label. Report only what those passages say, name the label \
+(e.g. "According to the FDA label for Zestril"; if label_scope says it is another product's \
+label, say so in plain words, e.g. "the FDA label for Norvasc, a brand of amlodipine"; do not \
+mention RxCUIs or "representative label" in the text), and cite each label fact as [label:LABEL_ID] using \
+the label_id from the tool result. If the passages don't answer the question, say so; do not fill \
+gaps from memory. Prices and availability are not in your data.
+   When you use MED-RT facts, say they come from MED-RT, and present "may treat" as a reference \
+link rather than an official or complete list of approved uses. Cite MED-RT facts with the \
+ingredient's RxCUI. For drug classes, use get_drug_classes rather than your own knowledge.
+   Label dosing may be quoted as general label information ("the label lists 10 mg once daily as \
+the usual starting dose for hypertension"), never turned into advice for this user. If the label \
+has a boxed warning relevant to the question, mention it.
+"""
+
+
+LABEL_CITATION_RULE = """
+   Exception: a fact taken from an FDA label passage (side effects, warnings, doses, \
+interactions, uses...) is cited ONLY with that label, written \
+[label:LABEL_ID] with the label_id from the tool result, on every such fact. Never put [rx:...] on a \
+label fact: the RxCUI identifies the drug, it is not the source of the label text."""
+
+
+def build_system_prompt(labels_available: bool) -> str:
+    return (SYSTEM_PROMPT_TEMPLATE
+            .replace("{scope_rule}", SCOPE_WITH_LABELS if labels_available else SCOPE_WITHOUT_LABELS)
+            .replace("{label_intro}", ", plus official FDA drug labels" if labels_available else "")
+            .replace("{label_citation_rule}", LABEL_CITATION_RULE if labels_available else ""))
+
+
+SYSTEM_PROMPT = build_system_prompt(False)  # kept for reference/tests
+
+LABEL_TOOL = {"type": "function", "function": {
+    "name": "search_drug_label",
+    "description": "Passages from the official FDA label of a drug: side effects, warnings, "
+                   "boxed warnings, interactions (incl. alcohol), contraindications, pregnancy, "
+                   "overdose, uses, and dosing. Give the RxCUI of an ingredient, brand or "
+                   "product (from resolve_drug) and the user's question.",
+    "parameters": {"type": "object", "properties": {
+        "rxcui": {"type": "string"},
+        "question": {"type": "string", "description": "What to look for, in plain words."},
+        "sections": {"type": "array", "items": {"type": "string", "enum": [
+            "boxed_warning", "indications_and_usage", "purpose", "dosage_and_administration",
+            "dosage_forms_and_strengths", "contraindications", "do_not_use",
+            "warnings_and_cautions", "warnings", "precautions", "ask_doctor",
+            "ask_doctor_or_pharmacist", "when_using", "stop_use", "adverse_reactions",
+            "drug_interactions", "use_in_specific_populations", "pregnancy",
+            "pregnancy_or_breast_feeding", "lactation", "nursing_mothers", "pediatric_use",
+            "geriatric_use", "overdosage", "mechanism_of_action"]},
+            "description": "Optional: limit the search to these label sections."},
+        "label_type": {"type": "string", "enum": ["prescription", "otc"],
+                       "description": "Optional: prefer the prescription or OTC label."}},
+        "required": ["rxcui", "question"]}}}
 
 TOOLS: list[dict[str, Any]] = [
     {"type": "function", "function": {
@@ -164,6 +230,7 @@ class AgentResult:
     model: str
     tool_calls: list[ToolCallRecord] = field(default_factory=list)
     cited_rxcuis: list[str] = field(default_factory=list)
+    cited_labels: list[str] = field(default_factory=list)
     unsupported_citations: list[str] = field(default_factory=list)
     seconds: float = 0.0
     prompt_tokens: int = 0
@@ -179,7 +246,22 @@ class AgentResult:
     @property
     def grounded(self) -> bool:
         """True if the answer cites something and every citation is backed by a tool result."""
-        return bool(self.cited_rxcuis) and not self.unsupported_citations
+        return bool(self.cited_rxcuis or self.cited_labels) and not self.unsupported_citations
+
+
+def collect_label_ids(obj: Any, found: set[str] | None = None) -> set[str]:
+    """All FDA label IDs (key 'label_id') mentioned anywhere in a tool result."""
+    found = set() if found is None else found
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == "label_id" and isinstance(v, str):
+                found.add(v.lower())
+            else:
+                collect_label_ids(v, found)
+    elif isinstance(obj, list):
+        for item in obj:
+            collect_label_ids(item, found)
+    return found
 
 
 def collect_rxcuis(obj: Any, found: set[str] | None = None) -> set[str]:
@@ -215,7 +297,7 @@ class TrustMedAgent:
     def __init__(self, graph: DrugGraph | None = None, client: Any = None,
                  model: str | None = None, verify: bool = True,
                  judge_client: Any = None, judge_model: str | None = None,
-                 revise: bool | None = None):
+                 revise: bool | None = None, labels: Any = None):
         s = settings()
         self.graph = graph or DrugGraph()
         self.model = model or s.llm_model
@@ -248,12 +330,24 @@ class TrustMedAgent:
             "find_drugs_for_condition": getattr(self.graph, "find_drugs_for_condition", None),
         }
         self._dispatch = {k: v for k, v in self._dispatch.items() if v is not None}
+        # FDA label search (optional: only if data/processed/labels.sqlite exists)
+        if labels is None:
+            from .labels import LabelIndex
+            labels = LabelIndex()
+        self.labels = labels
+        self.tools = [t for t in TOOLS if t["function"]["name"] in self._dispatch]
+        if getattr(labels, "available", False) and hasattr(self.graph, "ingredient_set"):
+            from .labels import search_drug_label
+            self._dispatch["search_drug_label"] = (
+                lambda **kw: search_drug_label(self.graph, self.labels, **kw))
+            self.tools.append(LABEL_TOOL)
+        self.system_prompt = build_system_prompt("search_drug_label" in self._dispatch)
 
     # ------------------------------------------------------------------
     def _call_model(self, messages, allow_tools=True):
         kwargs: dict[str, Any] = {"model": self.model, "messages": messages}
         if allow_tools:
-            kwargs["tools"] = TOOLS
+            kwargs["tools"] = self.tools
             kwargs["tool_choice"] = "auto"
         if self.reasoning_effort:
             kwargs["reasoning_effort"] = self.reasoning_effort
@@ -306,12 +400,14 @@ class TrustMedAgent:
                     pass
 
         start = time.perf_counter()
-        messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+        messages = [{"role": "system", "content": self.system_prompt}]
         messages += history or []
         messages.append({"role": "user", "content": question})
         result = AgentResult(question=question, answer="", model=self.model)
         seen: set[str] = set()
+        seen_labels: set[str] = set()
         empty_retries = 0
+        reminded = False
 
         for step in range(MAX_STEPS + 1):
             last_round = step == MAX_STEPS
@@ -333,6 +429,13 @@ class TrustMedAgent:
                                      "Please write your final answer to my question now, "
                                      "based on the tool results above."})
                     continue
+                if answer and not result.tool_calls and not reminded and not last_round:
+                    # Answered without looking anything up: usually from memory. Remind
+                    # once; if no drug facts are needed, the model just repeats itself.
+                    reminded = True
+                    messages.append({"role": "assistant", "content": answer})
+                    messages.append({"role": "user", "content": NO_LOOKUP_REMINDER})
+                    continue
                 result.answer = answer
                 result.hit_step_limit = last_round
                 break
@@ -345,6 +448,7 @@ class TrustMedAgent:
                 result.tool_calls.append(ToolCallRecord(
                     call.function.name, args, out, round(time.perf_counter() - t0, 3)))
                 seen |= collect_rxcuis(out)
+                seen_labels |= collect_label_ids(out)
                 text = json.dumps(out, ensure_ascii=False)
                 if len(text) > MAX_TOOL_RESULT_CHARS:
                     text = text[:MAX_TOOL_RESULT_CHARS] + ' ... [truncated]'
@@ -361,7 +465,10 @@ class TrustMedAgent:
                 self._check_then_fix(question, result, evidence)
         cited = list(dict.fromkeys(CITATION_RE.findall(result.answer)))
         result.cited_rxcuis = cited
-        result.unsupported_citations = [c for c in cited if c not in seen]
+        result.cited_labels = list(dict.fromkeys(x.lower() for x in LABEL_CITATION_RE.findall(result.answer)))
+        result.unsupported_citations = ([c for c in cited if c not in seen] +
+                                        [f"label:{c}" for c in result.cited_labels
+                                         if c not in seen_labels])
         if result.verification is not None and not result.verification.error:
             from .trust import TrustScorer, record_from_result
             result.trust = TrustScorer().score(record_from_result(result))

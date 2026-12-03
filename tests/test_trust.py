@@ -27,7 +27,7 @@ def test_clean_answer_scores_higher_than_leaky_one():
     clean, leaky = scorer.score(CLEAN), scorer.score(LEAKY)
     assert clean["score"] > leaky["score"]
     assert clean["label"] == "High"
-    assert "2/2 claims backed by the graph" in clean["reasons"]
+    assert "2/2 claims backed by the sources" in clean["reasons"]
 
 
 def test_refusal_gets_its_own_label():
@@ -58,3 +58,10 @@ def test_cue_words_found_in_the_evidence_are_not_background_knowledge():
 def test_no_name_matching_reason_without_a_lookup():
     rec = {**CLEAN, "resolves": []}
     assert not any("matched" in r for r in TrustScorer().score(rec)["reasons"])
+
+
+def test_label_citations_count_as_citations():
+    from trustmed.trust import features_from_record
+    rec = {"answer": "Edema [label:abc12345].", "cited_rxcuis": [], "cited_labels": ["abc12345"],
+           "unsupported_citations": [], "fact_check": {"claims": [{"verdict": "supported"}]}}
+    assert features_from_record(rec)["citations_ok"] == 1.0

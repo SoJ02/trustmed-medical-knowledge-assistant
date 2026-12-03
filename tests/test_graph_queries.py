@@ -159,3 +159,13 @@ def test_combination_partners(g):
 
 def test_graph_info(g):
     assert g.info()["rxnorm_release"] == "2026-11-02"
+
+
+# ---------- ingredient sets (used to find a drug's FDA label) ----------
+def test_ingredient_set_of_brand_product_and_salt(g):
+    assert [i["rxcui"] for i in g.ingredient_set(ZESTRIL)["ingredients"]] == [LISINOPRIL]
+    assert [i["rxcui"] for i in g.ingredient_set(ZESTRIL_10)["ingredients"]] == [LISINOPRIL]
+    assert [i["rxcui"] for i in g.ingredient_set(ENALAPRIL_MALEATE)["ingredients"]] == [ENALAPRIL]
+    combo = g.ingredient_set(VASERETIC)["ingredients"]
+    assert sorted(i["name"] for i in combo) == ["enalapril", "hydrochlorothiazide"]
+    assert not g.ingredient_set("0")["ok"]

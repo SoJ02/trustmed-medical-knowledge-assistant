@@ -510,3 +510,35 @@ DrugGraph.get_drug_classes = _get_drug_classes
 DrugGraph.find_drugs_in_class = _find_drugs_in_class
 DrugGraph.get_conditions = _get_conditions
 DrugGraph.find_drugs_for_condition = _find_drugs_for_condition
+
+
+def _ingredient_set(self, rxcui: str) -> dict[str, Any]:
+    """The active ingredients behind any concept (ingredient, salt form, brand, product)."""
+    node = self._node(rxcui)
+    if node is None:
+        return _fail(f"No concept with RxCUI {rxcui}. Use resolve_drug first.")
+    kind, rx = node["kind"], node["rxcui"]
+    if kind in ("Ingredient", "PreciseIngredient"):
+        ing, err = self._as_ingredient(rx)
+        rows = [{"rxcui": ing["rxcui"], "name": ing["name"]}] if ing else []
+    elif kind == "Brand":
+        rows = self._run("""MATCH (:Brand {rxcui:$rx})-[:BRAND_OF]->(i:Ingredient)
+                            RETURN i.rxcui AS rxcui, i.name AS name ORDER BY name""", rx=rx)
+    elif kind in ("ClinicalDrug", "BrandedDrug"):
+        rows = [{"rxcui": r["rxcui"], "name": r["name"]} for r in self._ingredients_of(rx)]
+    else:
+        return _fail(f"'{node['name']}' is a {node['type']}; pick a specific product or ingredient.")
+    if not rows:
+        return _fail(f"No ingredients found for '{node['name']}'.")
+    brand = None
+    if kind == "Brand":
+        brand = rx
+    elif kind == "BrandedDrug":
+        b = self._run("MATCH (:BrandedDrug {rxcui:$rx})-[:HAS_BRAND]->(b:Brand) "
+                      "RETURN b.rxcui AS rxcui LIMIT 1", rx=rx)
+        brand = b[0]["rxcui"] if b else None
+    return {"ok": True, "rxcui": rx, "name": node["name"], "kind": kind,
+            "brand_rxcui": brand, "ingredients": rows}
+
+
+DrugGraph.ingredient_set = _ingredient_set

@@ -7,8 +7,8 @@ It combines a few "clues" that are available for every live answer:
   - unsupported_claims how many claims it could NOT back (capped at 3, scaled 0-1)
   - entity_confidence  how confidently the drug name(s) were matched
                        (1.0 exact name, ~0.8 typo-corrected, lower = shakier)
-  - citations_ok       1 if the answer cites graph IDs and every one is real
-  - tool_error         1 if any graph lookup failed
+  - citations_ok       1 if the answer cites sources (RxCUIs or FDA labels) and every one is real
+  - tool_error         1 if any lookup failed
   - no_drug_claims     1 if the answer contains no drug facts (e.g. a refusal)
   - background_cues    words that signal facts from the model's memory rather than the
                        graph ("used to treat", "antifungal", "commonly", "e.g." ...), 0-1
@@ -72,7 +72,7 @@ def features_from_record(rec: dict[str, Any]) -> dict[str, float]:
     n_unsup = sum(c["verdict"] != "supported" for c in claims)
     support = (len(claims) - n_unsup) / len(claims) if claims else 1.0
     tops = [r["top"]["confidence"] for r in rec.get("resolves", []) if r.get("top")]
-    cited = rec.get("cited_rxcuis") or []
+    cited = (rec.get("cited_rxcuis") or []) + (rec.get("cited_labels") or [])
     return {
         "claim_support": support,
         "unsupported_claims": min(n_unsup, 3) / 3,
@@ -96,6 +96,7 @@ def record_from_result(result: Any) -> dict[str, Any]:
         "resolves": [{"top": (c.result.get("candidates") or [None])[0]}
                      for c in result.tool_calls if c.name == "resolve_drug"],
         "cited_rxcuis": result.cited_rxcuis,
+        "cited_labels": getattr(result, "cited_labels", []),
         "unsupported_citations": result.unsupported_citations,
         "tool_errors": sum(1 for c in result.tool_calls if c.result.get("ok") is False),
         "tool_calls": [{"name": c.name, "result": c.result} for c in result.tool_calls],
@@ -127,7 +128,7 @@ class TrustScorer:
         n_unsup = sum(c["verdict"] != "supported" for c in claims)
         reasons = []
         if claims:
-            reasons.append(f"{len(claims) - n_unsup}/{len(claims)} claims backed by the graph")
+            reasons.append(f"{len(claims) - n_unsup}/{len(claims)} claims backed by the sources")
         if not rec.get("resolves"):
             pass  # no name lookup happened, so say nothing about name matching
         elif f["entity_confidence"] >= 0.99:
@@ -137,7 +138,7 @@ class TrustScorer:
         if f["citations_ok"]:
             reasons.append("all citations verified")
         if f["tool_error"]:
-            reasons.append("a graph lookup failed")
+            reasons.append("a lookup failed")
         if f["background_cues"] > 0:
             reasons.append("contains wording that often signals background knowledge")
         return {"score": s, "label": _label(s, not claims), "probability": round(p, 4),
