@@ -33,7 +33,7 @@ def main():
     rows = [json.loads(x) for x in (folder / "results.jsonl").read_text(encoding="utf-8").splitlines() if x]
     usable = [r for r in rows if r.get("answer") and r.get("fact_check")
               and not r["fact_check"].get("error")
-              and not any("truncated" in t["result"] for t in r["tool_calls"])]
+              and not any(isinstance(t["result"].get("truncated"), str) for t in r["tool_calls"])]
     print(f"Re-checking {len(usable)} of {len(rows)} answers with {args.judge} "
           f"(skipped answers whose saved tool results were cut short)")
 

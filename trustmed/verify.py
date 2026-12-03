@@ -20,6 +20,10 @@ from dataclasses import dataclass, field
 from typing import Any
 
 MAX_EVIDENCE_CHARS = 20000
+# Fast judge for live fact-checks (18/18 on the planted-mistakes test, ~5 s).
+DEFAULT_JUDGE = "gpt-oss-120b"
+# Used instead when the agent itself is the default judge, so no model checks itself.
+BACKUP_JUDGE = "mistral-large-4"
 
 JUDGE_PROMPT = """You check a drug-information ANSWER against the EVIDENCE it was \
 supposed to be based on. The EVIDENCE is the complete list of database tool results \
@@ -28,7 +32,12 @@ the answering assistant saw.
 Step 1. Split the ANSWER into short, atomic factual claims about drugs: names, \
 ingredients, brands, generics, strengths, dose forms, products, counts, drug classes, \
 uses, effects, mechanisms, etc. Skip greetings, offers to help, statements about what \
-the assistant can or cannot do, disclaimers, and advice to ask a pharmacist or doctor.
+the assistant can or cannot do, disclaimers, and advice to ask a pharmacist or doctor. Also \
+skip statements about the search itself (e.g. "I couldn't find X", "these are the only \
+results in the database", "X returned no match"), statements about what the assistant's \
+data does or does not cover (e.g. "prices are not in my data", "this is not an FDA \
+equivalence rating"), and never treat a bare name on its own as a claim. Hedged or passing statements are still claims: "X may also ...", "(e.g. Allegra)", \
+"likely used for ..." must be checked like any other claim.
 
 Step 2. For each claim choose a verdict:
 - "supported": the EVIDENCE states it, or it follows directly from it. Product names in \
@@ -86,7 +95,7 @@ def _extract_json(text: str) -> dict[str, Any]:
 class FactChecker:
     def __init__(self, client: Any, model: str | None = None):
         self.client = client
-        self.model = model or os.getenv("TRUSTMED_JUDGE_MODEL", "mistral-large-4")
+        self.model = model or os.getenv("TRUSTMED_JUDGE_MODEL", DEFAULT_JUDGE)
         # Keep the judge quick; set to "" in .env to use the model's default.
         self.reasoning_effort = os.getenv("TRUSTMED_JUDGE_REASONING_EFFORT", "low") or None
 

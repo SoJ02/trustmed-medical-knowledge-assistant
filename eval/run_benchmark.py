@@ -148,15 +148,23 @@ def summarize(folder: Path) -> dict:
     return summary
 
 
-def rescore(folder: Path) -> None:
+def rescore(folder: Path, regrade_behavior: bool = False) -> None:
     questions = {q["id"]: q for q in load_questions("all")}
     path = folder / "results.jsonl"
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    client = grader = None
+    if regrade_behavior:
+        from openai import OpenAI
+        s = settings()
+        client = OpenAI(base_url=s.llm_base_url, api_key=s.llm_api_key, timeout=600)
+        cfg = json.loads((folder / "config.json").read_text(encoding="utf-8"))
+        grader = cfg.get("behavior_grader") or cfg.get("judge") or "mistral-large-4"
     changed = 0
     for r in rows:
         q = questions.get(r["id"])
-        if q and "answer" in r and q["grading"] in ("items", "strengths"):
-            new = grade(q, r["answer"])
+        kinds = ("items", "strengths", "behavior") if regrade_behavior else ("items", "strengths")
+        if q and "answer" in r and q["grading"] in kinds:
+            new = grade(q, r["answer"], client=client, judge_model=grader)
             if new.get("correct") != r["score"].get("correct"):
                 changed += 1
                 print(f"  {r['id']}: {r['score'].get('correct')} -> {new['correct']}")
@@ -171,7 +179,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", default="dev", choices=["dev", "test", "all"])
     ap.add_argument("--model")
-    ap.add_argument("--judge", help="judge model for fact-checks and behavior grading")
+    ap.add_argument("--judge", help="fact-check model (default: the app's fast judge)")
+    ap.add_argument("--grader", default="mistral-large-4",
+                    help="model that grades the behavior questions (refusals etc.)")
     ap.add_argument("--workers", type=int, default=4, help="questions answered in parallel")
     ap.add_argument("--limit", type=int, help="only the first N questions (for a quick try)")
     ap.add_argument("--only", help="only categories whose name starts with this, e.g. hard_")
@@ -180,17 +190,21 @@ def main():
     ap.add_argument("--rescore", help="re-grade saved answers in a results folder with the "
                                       "current grading rules (no new model calls for fact "
                                       "questions; behavior grades are kept)")
+    ap.add_argument("--regrade-behavior", action="store_true",
+                    help="with --rescore: also re-grade behavior questions (calls the grader)")
     args = ap.parse_args()
 
     if args.summarize:
         summarize(Path(args.summarize))
         return
     if args.rescore:
-        rescore(Path(args.rescore))
+        rescore(Path(args.rescore), regrade_behavior=args.regrade_behavior)
         return
 
     agent = TrustMedAgent(model=args.model, judge_model=args.judge)
-    judge_client, judge_model = agent.checker.client, agent.checker.model
+    judge_client = agent.checker.client
+    # the behavior grader must not be the model being tested either
+    judge_model = args.grader if args.grader != agent.model else "glm-5-3"
     questions = load_questions(args.split)
     if args.only:
         questions = [q for q in questions if q["category"].startswith(args.only)]
@@ -210,11 +224,13 @@ def main():
             encoding="utf-8").splitlines() if line}
     todo = [q for q in questions if q["id"] not in done]
     (folder / "config.json").write_text(json.dumps({
-        "model": agent.model, "judge": judge_model, "split": args.split,
+        "model": agent.model, "fact_check_judge": agent.checker.model,
+        "behavior_grader": judge_model, "split": args.split,
         "benchmark": BENCHMARK.name, "llm_base_url": settings().llm_base_url,
         "graph": agent.graph.info()}, indent=2), encoding="utf-8")
 
-    print(f"Model {agent.model} | judge {judge_model} | {len(todo)} questions to run "
+    print(f"Model {agent.model} | fact-check {agent.checker.model} | grader {judge_model} | "
+          f"{len(todo)} questions to run "
           f"({len(done)} already done) | results in {folder.relative_to(ROOT)}")
     lock = threading.Lock()
     start = time.perf_counter()

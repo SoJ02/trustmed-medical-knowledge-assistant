@@ -186,8 +186,10 @@ class TrustMedAgent:
         self.reasoning_effort = os.getenv("TRUSTMED_LLM_REASONING_EFFORT") or None
         self.checker = None
         if verify:
-            from .verify import FactChecker
+            from .verify import BACKUP_JUDGE, FactChecker
             self.checker = FactChecker(judge_client or self.client, model=judge_model)
+            if self.checker.model == self.model:  # never let a model fact-check itself
+                self.checker.model = BACKUP_JUDGE
         self._dispatch = {
             "resolve_drug": self.graph.resolve_drug,
             "get_drug_info": self.graph.get_drug_info,

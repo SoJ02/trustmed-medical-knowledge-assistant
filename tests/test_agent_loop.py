@@ -160,3 +160,11 @@ def test_empty_final_answer_gets_one_more_try():
     r = agent.ask("What's in Zestril?")
     assert r.answer.startswith("Zestril")
     assert "final answer" in client.sent[-1]["messages"][-1]["content"]
+
+
+def test_model_never_fact_checks_itself():
+    from trustmed.verify import BACKUP_JUDGE, DEFAULT_JUDGE
+    agent = TrustMedAgent(graph=FakeGraph(), client=FakeClient([]), model=DEFAULT_JUDGE)
+    assert agent.checker.model == BACKUP_JUDGE
+    other = TrustMedAgent(graph=FakeGraph(), client=FakeClient([]), model="qwen38-27b")
+    assert other.checker.model == DEFAULT_JUDGE

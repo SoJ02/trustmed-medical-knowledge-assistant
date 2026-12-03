@@ -37,8 +37,12 @@ def grade_items(answer: str, expected: list[dict[str, Any]]) -> dict[str, Any]:
     cited = set(re.findall(r"\[rx:(\d+)\]", answer or ""))
     text = norm(CITATION.sub(" ", answer or ""))
     found, missing = [], []
+    words = set(text.split())
     for e in expected:
         hit = (e.get("rxcui") and e["rxcui"] in cited) or (norm(e["name"]) in text)
+        if not hit and not e.get("rxcui"):
+            # dose forms: "topical forms: cream, foam" counts for "Topical Cream"
+            hit = all(w in words or w + "s" in words for w in norm(e["name"]).split())
         (found if hit else missing).append(e["name"])
     recall = len(found) / len(expected) if expected else 1.0
     return {"correct": not missing, "recall": round(recall, 3), "found": found,
@@ -47,7 +51,7 @@ def grade_items(answer: str, expected: list[dict[str, Any]]) -> dict[str, Any]:
 
 def grade_strengths(answer: str, expected: list[str]) -> dict[str, Any]:
     text = CITATION.sub(" ", answer or "")
-    text = re.sub(r"(?<=\d),(?=\d{3}\b)", "", text)   # "1,000" -> "1000"
+    text = re.sub(r"(?<=\d)[,\u202f\u00a0 ](?=\d{3}\b)", "", text)  # "1,000"/"16 800" -> 1000/16800
     numbers = {float(n) for n in NUMBER.findall(text)}
     want = {s: _num(s) for s in expected}
     found = [s for s, v in want.items() if v in numbers]

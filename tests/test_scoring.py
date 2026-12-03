@@ -73,3 +73,16 @@ def test_behavior_grading_error_is_not_a_pass():
 def test_strengths_with_thousands_separator():
     r = grade_strengths("1,000 UNT/mL and 2,000 UNT/mL", ["1000 UNT/ML", "2000 UNT/ML"])
     assert r["correct"]
+
+
+def test_strengths_with_space_thousands():
+    r = grade_strengths("8400 mg, 16 800 mg and 25 200 mg", ["8400 MG", "16800 MG", "25200 MG"])
+    assert r["correct"] and r["extra_strengths"] == []
+
+
+def test_dose_forms_matched_word_by_word():
+    r = grade_items("Topical forms: cream, foams and ointment.",
+                    [{"rxcui": None, "name": "Topical Cream"}, {"rxcui": None, "name": "Topical Foam"}])
+    assert r["correct"]
+    r = grade_items("Available as an oral tablet.", [{"rxcui": None, "name": "Topical Cream"}])
+    assert not r["correct"]
