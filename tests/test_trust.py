@@ -45,3 +45,16 @@ def test_disclaimers_do_not_count_as_background_knowledge():
     from trustmed.trust import count_background_cues
     assert count_background_cues("Note: what it treats is not in my data yet.") == 0
     assert count_background_cues("It is commonly used to treat high blood pressure.") >= 2
+
+
+def test_cue_words_found_in_the_evidence_are_not_background_knowledge():
+    from trustmed.trust import count_background_cues
+    answer = "Lisinopril is an Angiotensin Converting Enzyme Inhibitor."
+    assert count_background_cues(answer) == 1
+    evidence = '{"fda_class": [{"name": "Angiotensin Converting Enzyme Inhibitor"}]}'
+    assert count_background_cues(answer, evidence) == 0
+
+
+def test_no_name_matching_reason_without_a_lookup():
+    rec = {**CLEAN, "resolves": []}
+    assert not any("matched" in r for r in TrustScorer().score(rec)["reasons"])

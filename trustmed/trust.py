@@ -49,9 +49,20 @@ DISCLAIMER = re.compile(r"not in my data|isn't in my data|not (?:included|covere
                         r"ask (?:a|your) (?:pharmacist|doctor)|beyond (?:my|the) data", re.I)
 
 
-def count_background_cues(answer: str) -> int:
+def count_background_cues(answer: str, evidence_text: str = "") -> int:
+    """Cue words in non-disclaimer sentences that the tool results do NOT contain.
+    (Once a tool returns drug classes or uses, words like "inhibitor" or "treat" are
+    sourced facts, not background knowledge.)"""
+    evidence_text = evidence_text.lower()
     sentences = re.split(r"(?<=[.!?])\s+|\n+", answer)
-    return sum(len(BACKGROUND_CUES.findall(s)) for s in sentences if not DISCLAIMER.search(s))
+    return sum(1 for s in sentences if not DISCLAIMER.search(s)
+               for m in BACKGROUND_CUES.finditer(s)
+               if m.group(0).lower() not in evidence_text)
+
+
+def _evidence_text(rec: dict[str, Any]) -> str:
+    return " ".join(json.dumps(t.get("result", {}), ensure_ascii=False)
+                    for t in rec.get("tool_calls") or [])
 
 
 def features_from_record(rec: dict[str, Any]) -> dict[str, float]:
@@ -69,7 +80,8 @@ def features_from_record(rec: dict[str, Any]) -> dict[str, float]:
         "citations_ok": float(bool(cited) and not rec.get("unsupported_citations")),
         "tool_error": float((rec.get("tool_errors") or 0) > 0),
         "no_drug_claims": float(not claims),
-        "background_cues": min(count_background_cues(rec.get("answer") or ""), 3) / 3,
+        "background_cues": min(count_background_cues(rec.get("answer") or "",
+                                                      _evidence_text(rec)), 3) / 3,
         "answer_length": min(len(rec.get("answer") or "") / 1500, 1.0),
     }
 
@@ -86,6 +98,7 @@ def record_from_result(result: Any) -> dict[str, Any]:
         "cited_rxcuis": result.cited_rxcuis,
         "unsupported_citations": result.unsupported_citations,
         "tool_errors": sum(1 for c in result.tool_calls if c.result.get("ok") is False),
+        "tool_calls": [{"name": c.name, "result": c.result} for c in result.tool_calls],
     }
 
 
@@ -115,9 +128,11 @@ class TrustScorer:
         reasons = []
         if claims:
             reasons.append(f"{len(claims) - n_unsup}/{len(claims)} claims backed by the graph")
-        if f["entity_confidence"] >= 0.99:
+        if not rec.get("resolves"):
+            pass  # no name lookup happened, so say nothing about name matching
+        elif f["entity_confidence"] >= 0.99:
             reasons.append("drug name matched exactly")
-        elif rec.get("resolves"):
+        else:
             reasons.append(f"drug name matched approximately ({f['entity_confidence']:.0%})")
         if f["citations_ok"]:
             reasons.append("all citations verified")
