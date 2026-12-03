@@ -53,8 +53,10 @@ def rejudge_folder(folder: Path, checker: FactChecker, workers: int) -> list[dic
 
     print(f"{folder.name}: {len(todo)} answers to re-check ({len(done)} done)")
     with ThreadPoolExecutor(workers) as pool, open(out, "a", encoding="utf-8") as fh:
-        for f in as_completed([pool.submit(work, r) for r in todo]):
+        for k, f in enumerate(as_completed([pool.submit(work, r) for r in todo]), 1):
             d = f.result()
+            if k % 10 == 0 or k == len(todo):
+                print(f"  [{k}/{len(todo)}] checked", flush=True)
             if d["error"]:  # not saved, so a re-run retries it
                 print(f"  check failed for {d['id']}: {d['error']}")
                 continue

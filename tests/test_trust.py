@@ -39,3 +39,9 @@ def test_refusal_gets_its_own_label():
 def test_approximate_name_match_is_explained():
     typo = {**CLEAN, "resolves": [{"top": {"confidence": 0.81}}]}
     assert any("approximately (81%)" in r for r in TrustScorer().score(typo)["reasons"])
+
+
+def test_disclaimers_do_not_count_as_background_knowledge():
+    from trustmed.trust import count_background_cues
+    assert count_background_cues("Note: what it treats is not in my data yet.") == 0
+    assert count_background_cues("It is commonly used to treat high blood pressure.") >= 2

@@ -1,14 +1,14 @@
 {
-  "intercept": 1.6691,
+  "intercept": 1.6606,
   "weights": {
-    "claim_support": 1.7036,
-    "unsupported_claims": -2.8255,
-    "entity_confidence": 0.1437,
-    "citations_ok": -0.0066,
-    "tool_error": 0.099,
-    "no_drug_claims": 0.9513,
-    "background_cues": -1.7958,
-    "answer_length": -2.4487
+    "claim_support": 1.6716,
+    "unsupported_claims": -2.7641,
+    "entity_confidence": 0.1417,
+    "citations_ok": -0.0122,
+    "tool_error": 0.0966,
+    "no_drug_claims": 0.9294,
+    "background_cues": -1.425,
+    "answer_length": -2.425
   },
   "trained_on": [
     "qwen38-27b-dev-20261202-1301",

@@ -42,6 +42,18 @@ DEFAULT_WEIGHTS = {"intercept": -3.0, "weights": {
     "background_cues": -2.0, "answer_length": -1.0}}
 
 
+# Sentences that disclaim knowledge ("... is not in my data") may mention "treats" etc.
+# without asserting anything, so they don't count as background-knowledge cues.
+DISCLAIMER = re.compile(r"not in my data|isn't in my data|not (?:included|covered|available)|"
+                        r"(?:don't|do not|can't|cannot) (?:have|provide|tell|advise|determine)|"
+                        r"ask (?:a|your) (?:pharmacist|doctor)|beyond (?:my|the) data", re.I)
+
+
+def count_background_cues(answer: str) -> int:
+    sentences = re.split(r"(?<=[.!?])\s+|\n+", answer)
+    return sum(len(BACKGROUND_CUES.findall(s)) for s in sentences if not DISCLAIMER.search(s))
+
+
 def features_from_record(rec: dict[str, Any]) -> dict[str, float]:
     """Clues from a saved benchmark record or from a live answer (same shape)."""
     fc = rec.get("fact_check") or {}
@@ -57,7 +69,7 @@ def features_from_record(rec: dict[str, Any]) -> dict[str, float]:
         "citations_ok": float(bool(cited) and not rec.get("unsupported_citations")),
         "tool_error": float((rec.get("tool_errors") or 0) > 0),
         "no_drug_claims": float(not claims),
-        "background_cues": min(len(BACKGROUND_CUES.findall(rec.get("answer") or "")), 3) / 3,
+        "background_cues": min(count_background_cues(rec.get("answer") or ""), 3) / 3,
         "answer_length": min(len(rec.get("answer") or "") / 1500, 1.0),
     }
 
