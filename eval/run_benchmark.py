@@ -79,6 +79,7 @@ def run_one(agent: TrustMedAgent, q: dict, judge_client, judge_model: str) -> di
         "resolves": resolves,
         "tool_errors": sum(1 for c in r.tool_calls if c.result.get("ok") is False),
         "cited_rxcuis": r.cited_rxcuis,
+        "cited_labels": r.cited_labels,
         "unsupported_citations": r.unsupported_citations,
         "fact_check": None if v is None else {
             "judge": v.judge_model, "error": v.error, "seconds": v.seconds,
