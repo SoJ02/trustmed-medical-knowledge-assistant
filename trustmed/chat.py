@@ -33,6 +33,12 @@ def show(result: AgentResult, trace: bool) -> None:
               f"{result.unsupported_citations}")
     else:
         print(f"  Citations: {len(result.cited_rxcuis)}, all backed by graph results")
+    if result.revised:
+        ov = result.original_verification
+        print(f"  Check-then-fix: the first draft had {len(ov.unsupported)} unsupported "
+              f"claim(s), removed before showing this answer:")
+        for c in ov.unsupported:
+            print(f"    removed: {c.claim}")
     v = result.verification
     if v is not None:
         if v.error:
@@ -65,9 +71,12 @@ def main() -> None:
     ap.add_argument("--trace", action="store_true", help="show every tool call")
     ap.add_argument("--judge", help="model used by the fact-checker")
     ap.add_argument("--no-verify", action="store_true", help="skip the fact-checker")
+    ap.add_argument("--no-revise", action="store_true",
+                    help="show the first draft even if the fact-checker flags claims")
     args = ap.parse_args()
 
-    agent = TrustMedAgent(model=args.model, verify=not args.no_verify, judge_model=args.judge)
+    agent = TrustMedAgent(model=args.model, verify=not args.no_verify, judge_model=args.judge,
+                          revise=False if args.no_revise else None)
     print(f"TrustMed (model: {agent.model}). Not medical advice. Type 'quit' to exit.")
     if args.question:
         show(agent.ask(" ".join(args.question)), args.trace)

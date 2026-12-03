@@ -135,6 +135,10 @@ class AgentResult:
     hit_step_limit: bool = False
     verification: Any = None  # trustmed.verify.Verification, if the fact-checker ran
     trust: dict[str, Any] | None = None  # trustmed.trust.TrustScorer output
+    # "check, then fix": set when the answer was rewritten to remove flagged claims
+    revised: bool = False
+    original_answer: str | None = None
+    original_verification: Any = None
 
     @property
     def grounded(self) -> bool:
@@ -174,7 +178,8 @@ def _strip_thinking(text: str) -> str:
 class TrustMedAgent:
     def __init__(self, graph: DrugGraph | None = None, client: Any = None,
                  model: str | None = None, verify: bool = True,
-                 judge_client: Any = None, judge_model: str | None = None):
+                 judge_client: Any = None, judge_model: str | None = None,
+                 revise: bool | None = None):
         s = settings()
         self.graph = graph or DrugGraph()
         self.model = model or s.llm_model
@@ -185,6 +190,8 @@ class TrustMedAgent:
             client = OpenAI(base_url=s.llm_base_url, api_key=s.llm_api_key, timeout=600)
         self.client = client
         self.reasoning_effort = os.getenv("TRUSTMED_LLM_REASONING_EFFORT") or None
+        # "check, then fix" is on by default; TRUSTMED_REVISE=0 turns it off
+        self.revise = (os.getenv("TRUSTMED_REVISE", "1") != "0") if revise is None else revise
         self.checker = None
         if verify:
             from .verify import BACKUP_JUDGE, FactChecker
@@ -227,6 +234,22 @@ class TrustMedAgent:
             return args, {"ok": False, "error": f"Bad arguments for {name}: {e}"}
         except Exception as e:  # noqa: BLE001  (database hiccups etc.)
             return args, {"ok": False, "error": f"Tool {name} failed: {e}"}
+
+    def _check_then_fix(self, question: str, result: AgentResult, evidence) -> None:
+        """Rewrite the answer without the flagged claims, then fact-check it again.
+        Keeps the rewrite only if it fixed at least one flagged claim."""
+        from .revise import revise_answer
+        v = result.verification
+        flagged = [{"claim": c.claim, "reason": c.reason} for c in v.unsupported]
+        new_answer = revise_answer(self.client, self.model, question, result.answer, flagged,
+                                   evidence, self.reasoning_effort)
+        if not new_answer or new_answer == result.answer:
+            return
+        new_v = self.checker.check(question, new_answer, evidence)
+        if new_v.error or len(new_v.unsupported) >= len(v.unsupported):
+            return  # the rewrite didn't help; keep the original
+        result.original_answer, result.original_verification = result.answer, v
+        result.answer, result.verification, result.revised = new_answer, new_v, True
 
     # ------------------------------------------------------------------
     def ask(self, question: str, history: list[dict[str, Any]] | None = None) -> AgentResult:
@@ -272,15 +295,18 @@ class TrustMedAgent:
                     text = text[:MAX_TOOL_RESULT_CHARS] + ' ... [truncated]'
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": text})
 
-        cited = list(dict.fromkeys(CITATION_RE.findall(result.answer)))
-        result.cited_rxcuis = cited
-        result.unsupported_citations = [c for c in cited if c not in seen]
         if self.checker is not None and result.answer:
             evidence = [{"tool": c.name, "arguments": c.arguments, "result": c.result}
                         for c in result.tool_calls]
             result.verification = self.checker.check(question, result.answer, evidence)
-            if not result.verification.error:
-                from .trust import TrustScorer, record_from_result
-                result.trust = TrustScorer().score(record_from_result(result))
+            v = result.verification
+            if self.revise and not v.error and v.unsupported:
+                self._check_then_fix(question, result, evidence)
+        cited = list(dict.fromkeys(CITATION_RE.findall(result.answer)))
+        result.cited_rxcuis = cited
+        result.unsupported_citations = [c for c in cited if c not in seen]
+        if result.verification is not None and not result.verification.error:
+            from .trust import TrustScorer, record_from_result
+            result.trust = TrustScorer().score(record_from_result(result))
         result.seconds = round(time.perf_counter() - start, 2)
         return result

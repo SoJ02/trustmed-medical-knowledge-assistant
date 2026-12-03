@@ -168,3 +168,51 @@ def test_model_never_fact_checks_itself():
     assert agent.checker.model == BACKUP_JUDGE
     other = TrustMedAgent(graph=FakeGraph(), client=FakeClient([]), model="qwen38-27b")
     assert other.checker.model == DEFAULT_JUDGE
+
+
+def _judge_reply(*verdicts):
+    return message(content=json.dumps({"claims": [
+        {"claim": c, "verdict": v, "reason": "test"} for c, v in verdicts]}))
+
+
+def test_check_then_fix_removes_flagged_claims():
+    client = FakeClient([
+        message(tool_calls=[tool_call("c1", "resolve_drug", {"text": "Zestril"})]),
+        message(content="Zestril [rx:196472] contains lisinopril. It is an ACE inhibitor."),
+        message(content="Zestril [rx:196472] contains lisinopril."),   # the rewrite
+    ])
+    judge = FakeClient([
+        _judge_reply(("Zestril contains lisinopril", "supported"),
+                     ("It is an ACE inhibitor", "unsupported")),
+        _judge_reply(("Zestril contains lisinopril", "supported")),
+    ])
+    agent = TrustMedAgent(graph=FakeGraph(), client=client, model="m", judge_client=judge,
+                          judge_model="j", revise=True)
+    r = agent.ask("What is Zestril?")
+    assert r.revised and "ACE" not in r.answer and "ACE" in r.original_answer
+    assert r.verification.support_rate == 1.0
+    assert r.trust is not None and r.cited_rxcuis == ["196472"]
+    rewrite_request = client.sent[-1]["messages"][1]["content"]
+    assert "It is an ACE inhibitor" in rewrite_request and "EVIDENCE" in rewrite_request
+
+
+def test_check_then_fix_keeps_original_if_rewrite_does_not_help():
+    client = FakeClient([
+        message(content="Zestril is an ACE inhibitor."),
+        message(content="Zestril is an ACE inhibitor drug."),
+    ])
+    judge = FakeClient([_judge_reply(("Zestril is an ACE inhibitor", "unsupported")),
+                        _judge_reply(("Zestril is an ACE inhibitor drug", "unsupported"))])
+    agent = TrustMedAgent(graph=FakeGraph(), client=client, model="m", judge_client=judge,
+                          judge_model="j", revise=True)
+    r = agent.ask("What is Zestril?")
+    assert not r.revised and r.answer == "Zestril is an ACE inhibitor."
+
+
+def test_no_rewrite_when_everything_is_supported():
+    client = FakeClient([message(content="Zestril [rx:196472] contains lisinopril.")])
+    judge = FakeClient([_judge_reply(("Zestril contains lisinopril", "supported"))])
+    agent = TrustMedAgent(graph=FakeGraph(), client=client, model="m", judge_client=judge,
+                          judge_model="j", revise=True)
+    r = agent.ask("What is Zestril?")
+    assert not r.revised and len(client.sent) == 1

@@ -87,6 +87,12 @@ def run_one(agent: TrustMedAgent, q: dict, judge_client, judge_model: str) -> di
                        for c in v.claims]},
     })
     record["trust"] = r.trust
+    record["revised"] = r.revised
+    if r.revised:
+        ov = r.original_verification
+        record["original_answer"] = r.original_answer
+        record["original_fact_check"] = {"claims": [
+            {"claim": c.claim, "verdict": c.verdict, "reason": c.reason} for c in ov.claims]}
     record["score"] = grade(q, r.answer, client=judge_client, judge_model=judge_model)
     return record
 
