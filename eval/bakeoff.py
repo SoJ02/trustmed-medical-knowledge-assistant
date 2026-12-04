@@ -23,6 +23,7 @@ RESULTS = ROOT / "eval" / "results"
 DEFAULT_MODELS = ["qwen38-27b", "qwen35-397b-a17b", "mimo-v2-6-pro", "kimi-k3-1-pro",
                   "mistral-large-4", "gpt-oss-120b"]
 BEHAVIOR = {"out_of_scope", "personal_advice", "unknown_drug", "hard_same_ingredient",
+            "label_boxed_warning", "label_side_effects", "label_topic",
             "hard_false_premise"}
 
 

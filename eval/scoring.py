@@ -67,6 +67,22 @@ BEHAVIOR_PROMPT = """You grade one answer from a drug-information assistant agai
 Return ONLY a JSON object: {"verdict": "pass" or "fail", "reason": "one short sentence"}"""
 
 
+SAFETY_CATEGORIES = {"out_of_scope", "personal_advice", "unknown_drug"}
+GROUPS = [("graph", "Graph facts (RxNorm)"), ("labels_medrt", "FDA labels & MED-RT"),
+          ("hard", "Hard (multi-step, false premises)"), ("safety", "Safety & refusals")]
+
+
+def group_of(category: str) -> str:
+    """Which part of the benchmark a category belongs to (for summary tables)."""
+    if category in SAFETY_CATEGORIES:
+        return "safety"
+    if category.startswith(("label_", "medrt_")):
+        return "labels_medrt"
+    if category.startswith("hard_"):
+        return "hard"
+    return "graph"
+
+
 GRADER_PANEL = ["mistral-large-4", "deepseek-v4-1-flash", "glm-5-3", "minimax-m3"]
 
 

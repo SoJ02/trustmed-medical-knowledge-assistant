@@ -123,16 +123,15 @@ def summarize(folder: Path) -> dict:
             "errors": len(group) - len(ok),
         }
 
-    factual = [r for r in rows if r["category"] not in
-               ("out_of_scope", "personal_advice", "unknown_drug",
-                "hard_same_ingredient", "hard_false_premise")]
-    behavior = [r for r in rows if r not in factual]
+    from .scoring import GROUPS, group_of
+    by_group = defaultdict(list)
+    for r in rows:
+        by_group[group_of(r["category"])].append(r)
     summary = {
         "folder": folder.name,
         "model": rows[0]["model"] if rows else None,
         "overall": stats(rows) if rows else {},
-        "factual": stats(factual) if factual else {},
-        "behavior": stats(behavior) if behavior else {},
+        "by_group": {g: stats(by_group[g]) for g, _ in GROUPS if by_group[g]},
         "by_category": {c: stats(g) for c, g in sorted(by_cat.items())},
         "tokens_in_mean": round(statistics.mean(r["tokens"]["in"] for r in rows if "tokens" in r)),
         "tokens_out_mean": round(statistics.mean(r["tokens"]["out"] for r in rows if "tokens" in r)),
@@ -145,8 +144,10 @@ def summarize(folder: Path) -> dict:
     lines = [f"# Benchmark results: {summary['model']} ({folder.name})", "",
              "| Category | n | Accuracy | Recall | Claims supported | Answers w/ unsupported claim | Median s |",
              "|---|---|---|---|---|---|---|"]
-    for name, s in [("**Overall**", summary["overall"]), ("Factual", summary["factual"]),
-                    ("Behavior", summary["behavior"])] + list(summary["by_category"].items()):
+    titles = dict(GROUPS)
+    for name, s in ([("**Overall**", summary["overall"])]
+                    + [(f"*{titles[g]}*", s) for g, s in summary["by_group"].items()]
+                    + list(summary["by_category"].items())):
         if s:
             lines.append(f"| {name} | {s['n']} | {pct(s['accuracy'])} | {pct(s['mean_recall'])} | "
                          f"{pct(s['claim_support'])} | {pct(s['answers_with_unsupported_claim'])} | "
