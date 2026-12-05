@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 
 from trustmed.agent import KEEP_SHARE, MIN_GUARD_CHARS
 from trustmed.config import settings

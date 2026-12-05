@@ -30,8 +30,8 @@ them as nodes: they make the graph harder to query without adding facts.
 In RXNREL.RRF a row  RXCUI1 | ... | RXCUI2 | ... | RELA  is read as
     "RXCUI2  RELA  RXCUI1"
 e.g. (RXCUI1=lisinopril, RELA=has_ingredient, RXCUI2=lisinopril 10 MG) means
-"lisinopril 10 MG has_ingredient lisinopril". Getting this backwards was the
-main source of confusion in the old UMLS-based graph.
+"lisinopril 10 MG has_ingredient lisinopril". Reading it backwards is an easy
+mistake that silently swaps products and ingredients.
 """
 from __future__ import annotations
 

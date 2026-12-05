@@ -1,20 +1,18 @@
-.specstory
-.vscode
-.idea
-.DS_Store
-node_modules
-dist
-build
+# secrets
 .env
+
+# Python
 __pycache__/
 *.pyc
 .pytest_cache/
-.rasa/
-models/
-Data/META/
-/results/
-# TrustMed knowledge graph data (rebuilt from RxNorm by kg/build_graph_csvs.py)
-data/raw/
-data/processed/
 .venv/
 venv/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Data (downloaded and rebuilt by the scripts in kg/ and tools/)
+data/raw/
+data/processed/

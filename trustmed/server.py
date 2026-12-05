@@ -17,7 +17,6 @@ import json
 import os
 import queue
 import threading
-from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
@@ -30,7 +29,7 @@ from .config import REPO_ROOT
 WEB_DIR = REPO_ROOT / "web"
 MAX_QUESTION_CHARS = 1000
 
-app = FastAPI(title="TrustMed", version="2.0")
+app = FastAPI(title="TrustMed", version="1.0")
 _agent: TrustMedAgent | None = None
 _agent_lock = threading.Lock()
 

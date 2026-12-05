@@ -37,4 +37,4 @@ Label: an answer is *trustworthy* if it was graded correct **and** the neutral j
 
 - Citations verified only: 0.51
 - Fact-check share only: 0.52
-- Old-style fixed score: 0.50
+- Constant score: 0.50

@@ -1,4 +1,4 @@
-# TrustMed (new version). Install with:  pip install -r requirements.txt
+# TrustMed. Install with:  pip install -r requirements.txt
 neo4j>=5.20
 openai>=1.40
 ijson>=3.3   # streams the big FDA label files (kg/build_label_index.py)

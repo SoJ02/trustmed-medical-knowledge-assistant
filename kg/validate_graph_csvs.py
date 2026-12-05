@@ -1,11 +1,8 @@
 """
 Step 1b: sanity-check the CSVs from build_graph_csvs.py BEFORE loading Neo4j.
 
-Two kinds of checks:
-  A) Internal: does the graph make sense on its own?
-     (every generic drug has ingredients, every branded drug points to a generic, ...)
-  B) External: does it agree with the hand-curated ACE-inhibitor slice in
-     focused_dataset/ (built earlier from the live RxNav web service)?
+Checks that the graph makes sense on its own: every generic drug has
+ingredients, every branded drug points to a generic, strengths are present, ...
 
 Usage (from the repo root):
     python kg/validate_graph_csvs.py
@@ -14,12 +11,10 @@ Exit code is 1 if any hard check fails, so this can run in CI later.
 from __future__ import annotations
 
 import csv
-import os
 import sys
 from collections import defaultdict
 
 PROC = "data/processed"
-SLICE = "focused_dataset"
 
 
 def read(path):
@@ -76,68 +71,6 @@ def main() -> None:
     check(not no_strength, "every drug-ingredient link has a strength", f"{len(no_strength)} without")
     mismatch = [b for b, g in generic_of.items() if b in sbd and ingr_of[b] != ingr_of[g]]
     check(not mismatch, "branded drugs have the same ingredients as their generic", f"{len(mismatch)} differ")
-
-    # ---------------- B) compare with curated slice ----------------
-    print("\nB) Agreement with the curated ACE-inhibitor slice (focused_dataset/)")
-    if not os.path.isdir(SLICE):
-        print("   (slice folder not found, skipping)")
-    else:
-        ings = read(f"{SLICE}/ingredients.csv")
-        ing_ids = [r["rxcui"] for r in ings if r.get("tty", "IN") == "IN"]
-        found = [i for i in ing_ids if i in nodes["ingredient"]]
-        # Soft check: an ingredient with no currently marketed product is
-        # (correctly) left out of the prescribable subset.
-        check(len(found) == len(ing_ids), "slice ingredients exist in new graph",
-              f"{len(found)}/{len(ing_ids)}", hard=False)
-        for r in ings:
-            if r["rxcui"] in ing_ids and r["rxcui"] not in nodes["ingredient"]:
-                pin = nodes["precise_ingredient"].get(r["rxcui"])
-                if pin:
-                    print(f"       {r['rxcui']} '{r['name']}' is really the salt form "
-                          f"'{pin['name']}' (a bug in the old slice's seed step)")
-                else:
-                    print(f"       missing: {r['rxcui']}  {r['name']}")
-
-        prods = read(f"{SLICE}/products.csv")
-        present = [p for p in prods if p["product_rxcui"] in scd or p["product_rxcui"] in sbd]
-        missing = [p for p in prods if p not in present]
-        # Not a hard failure: the slice may include products that have since been
-        # discontinued, and the prescribable subset only keeps current products.
-        check(not missing, "slice products exist in new graph",
-              f"{len(present)}/{len(prods)} present", hard=False)
-        for p in missing[:5]:
-            print(f"       missing: {p['product_rxcui']}  {p['product_name']}  [{p['tty']}]")
-
-        slice_ing = defaultdict(set)
-        for r in read(f"{SLICE}/product_ingredient.csv"):
-            slice_ing[r["product_rxcui"]].add(r["ingredient_rxcui"])
-        compared = disagree = 0
-        examples = []
-        for p in present:
-            pid = p["product_rxcui"]
-            if pid in slice_ing:
-                compared += 1
-                if slice_ing[pid] != ingr_of[pid]:
-                    disagree += 1
-                    examples.append((p["product_name"], slice_ing[pid], ingr_of[pid]))
-        check(disagree == 0, "product ingredients match the slice",
-              f"{compared - disagree}/{compared} products agree")
-        for name, a, b in examples[:5]:
-            print(f"       {name}: slice={sorted(a)} graph={sorted(b)}")
-
-        bg = read(f"{SLICE}/brand_generic.csv")
-        ok = bad = skipped = 0
-        for r in bg:
-            b, i = r["brand_rxcui"], r["ingredient_rxcui"]
-            if b not in nodes["brand"]:
-                skipped += 1
-                continue
-            if i in brand_ingr[b]:
-                ok += 1
-            else:
-                bad += 1
-        check(bad == 0, "brand -> generic ingredient pairs match the slice",
-              f"{ok} agree, {bad} disagree, {skipped} brands not in current subset")
 
     print()
     if failures:

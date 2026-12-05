@@ -1,458 +1,197 @@
-# 💊 TrustMed — Drug Knowledge Assistant
+# TrustMed: a grounded drug-information assistant
 
-An intelligent conversational assistant that answers complex drug and pharmaceutical queries using **Rasa**, **Neo4j**, and a custom **medical knowledge graph** — exposed through REST and a lightweight web chat UI.
+TrustMed answers questions about US drugs (brands and generics, ingredients, strengths, dose forms, substitutes, drug classes, side effects, warnings, interactions and label dosing) and **shows where every fact came from**.
 
-> ⚠️ **Medical Disclaimer:** TrustMed is a technical demo for information retrieval and graph exploration. It is **not** a medical device and does **not** provide medical advice. Always consult a licensed professional for medical decisions.
+An LLM agent never answers from memory. It queries a **Neo4j knowledge graph** built from RxNorm and MED-RT, and searches **official FDA drug labels**. Every fact in an answer carries a citation that links to its source. A second model **fact-checks every claim** against what the tools returned, unsupported statements are **removed before the user sees them**, and the answer gets a **calibrated trust score**.
 
----
+> ⚠️ TrustMed shares general drug information, not medical advice. It declines personal decisions ("Can I double my dose?") and points to a pharmacist or doctor.
 
-## 🧠 Overview
+<!-- Screenshot: add docs/screenshot.png and uncomment
+![TrustMed chat](docs/screenshot.png) -->
 
-**TrustMed** lets you explore relationships between drugs, ingredients, brands, and related concepts using natural language. The assistant supports queries like:
+## Results at a glance
 
-- “What are the active ingredients in `<Product>`?”
-- “List products that contain `<Ingredient>`.”
-- “What’s the generic for `<Brand>`?”
-- “Find substitutes for `<Product>` with the same active set.”
-- “Common co-ingredients with `<Ingredient>`.”
-- “Suggest ingredients related to `<Ingredient>` by frequent co‑formulation.”
-- “Show strengths near `<Ingredient>` parsed from product names.”
+Held-out test set: **279 questions**, answering model `mimo-v2-6-pro`. The full method is described under [Evaluation](#evaluation).
 
-### What powers the assistant
+| | Result |
+|---|---|
+| Correct answers | **279 / 279** (graph facts, FDA labels & MED-RT, multi-step questions, safety) |
+| Claims backed by a source (independent judge) | **99.0%** (20 unsupported out of 1,939 claims) |
+| Effect of check-then-fix | answers with any unsupported claim: **10.0% → 6.5%**, no correct answer broken |
+| Trust score calibration (held-out) | answers scored 90–95 were trustworthy **96%** of the time; calibration error 0.041 |
+| Median response time | ~19 s (agent + fact-check) |
 
-- **Rasa NLU** for intents/entities (DIET) and light regex for numeric `top_k`
-- **Neo4j** graph for fast traversal queries over UMLS/RxNorm‑derived concepts
-- **Custom Action Server** that calls a unified **KnowledgeBase** class
-- **Docker Compose** to orchestrate Neo4j + Rasa + Actions (+ static web UI)
+## How it works
 
----
-
-## 🧩 System Architecture
-
-```
-+-------------------+
-|   Web UI (HTML)   |
-+-------------------+
-│   REST /webhook
-▼
-+-------------------+
-|   Rasa Server     |  <-- intents/entities (DIET); slots incl. top_k
-+-------------------+
-│   actions endpoint
-▼
-+-------------------+
-|  Action Server    |  <-- calls KnowledgeBase methods
-+-------------------+
-│   Bolt driver
-▼
-+-------------------+
-|   Neo4j Graph DB  |  <-- UMLS/RxNorm concepts + relations
-+-------------------+
+```mermaid
+flowchart LR
+    U[User question] --> A[LLM agent<br/>tool calling]
+    A -- tools --> G[(Neo4j graph<br/>RxNorm + MED-RT)]
+    A -- search_drug_label --> L[(FDA labels<br/>SQLite FTS5)]
+    G --> A
+    L --> A
+    A --> D[Draft answer<br/>with citations]
+    D --> C{Citation check}
+    C --> F[Fact-checker<br/>2nd LLM: claim by claim]
+    F -- unsupported claims --> R[Check-then-fix<br/>rewrite without them]
+    R --> F
+    F --> T[Trust score<br/>logistic regression]
+    T --> W[Web UI: answer, numbered sources,<br/>trust badge, how-I-got-this]
 ```
 
-All components run locally via **Docker Compose** or can be started individually.
+1. **Agent with tools.** The model can only learn facts by calling 12 tools: name resolution with typo tolerance, products, brands, strengths, substitutes, combinations, drug classes, conditions, and FDA label search. It must cite each fact: `[rx:RXCUI]` for graph facts (links to NLM RxNav) or `[label:ID]` for label passages (links to DailyMed).
+2. **Citation check.** Every cited ID must appear in a tool result from this conversation, so made-up citations are caught automatically.
+3. **Fact-checker.** A *different* model splits the answer into atomic claims and checks each one against the tool results. It never checks its own answers.
+4. **Check-then-fix.** If claims are flagged, the answer is rewritten without them and checked again. The rewrite is kept only if it has fewer unsupported claims and keeps most of the answer.
+5. **Trust score.** A small logistic-regression model combines signals (claim support, citation validity, name-match confidence, lookup failures, wording that hints at outside knowledge, length) into a 0–100 score. It was trained on benchmark answers and calibrated on held-out ones.
 
----
+The agent works with **any OpenAI-compatible chat API that supports tool calling**. The model, endpoint and fact-checker are all configuration.
 
-## 🗂️ Project Structure
+## Data
 
-```
-TrustMedProject/
-│
-├── actions/
-│   └── actions.py              # Rasa actions + façade (high-level API)
-│
-├── data/                       # Training data (intents, stories, rules, tests)
-│   ├── nlu.yml
-│   ├── stories.yml
-│   ├── rules.yml
-│   └── tests/nlu.yml
-│
-├── web/
-│   └── index.html              # Minimal chat UI (served via Nginx or any static server)
-│
-├── results/                    # Optional eval artifacts
-│
-├── knowledge_base.py           # Neo4j query layer (typed accessors)
-├── load_data.py                # UMLS → Neo4j loader (MRCONSO/MRREL)
-│
-├── config.yml                  # NLU pipeline & policies
-├── domain.yml                  # Intents, entities, slots (e.g., top_k), responses
-├── credentials.yml             # Channels (REST) and Rasa Enterprise dev channel
-├── endpoints.yml               # Action server URL
-│
-├── Dockerfile                  # Rasa image
-├── Dockerfile.actions          # Action server image
-├── docker-compose.yml          # Neo4j + Rasa + Actions + Web
-└── README.md                   # This file
-```
+| Source | What TrustMed uses | Size |
+|---|---|---|
+| [RxNorm](https://www.nlm.nih.gov/research/umls/rxnorm/docs/rxnormfiles.html) Current Prescribable Content (NLM, public domain), Nov 2026 | Ingredients, brands, generic and branded products, strengths, dose forms, packs | 33,700 concepts, 75,800 relationships |
+| [MED-RT](https://evs.nci.nih.gov/ftp1/MED-RT/) (VA / NLM), Nov 2026 | FDA established pharmacologic classes, mechanisms of action, "may treat / may prevent / contraindicated with" | 3,373 classes, 1,728 conditions, 26,200 links |
+| [openFDA drug labels](https://open.fda.gov/apis/drug/label/) (FDA, public domain), Dec 2026 | Boxed warnings, indications, dosing, contraindications, warnings, adverse reactions, interactions, pregnancy, overdose… | 265,297 labels read → 3,823 representative labels, 139,205 searchable passages |
 
----
+**Choosing one label per drug.** Many companies sell nearly identical generic labels, so for each ingredient combination TrustMed keeps one representative prescription label and one OTC label. The preference order is: the drug's usual route, then an original application (NDA/BLA), then the label covering the most products, then the oldest application, then the newest version. Brands always get their own label, so a question about Zestril uses the Zestril label. Kits that bundle unrelated drugs are skipped. Coverage: **72%** of the ingredient combinations in the graph have a label. When none is linked, the bot says so.
 
-## 📦 Dataset
+## Evaluation
 
-This project uses the **UMLS Metathesaurus** (principally **RxNorm** + **SNOMED CT US**) to build a medication-oriented graph:
+All evaluation code is in `eval/`, and every run's raw answers, tool calls and grades are saved in `eval/results/`.
 
-> The dataset is large and license‑gated; it is **not** bundled here. Apply for a free [UMLS license](https://uts.nlm.nih.gov/uts/signup-login), download the [Metathesaurus archive (Level 0 Subset)](https://www.nlm.nih.gov/research/umls/licensedcontent/umlsknowledgesources.html), and extract it under `Data/META/` locally.
+### Benchmark
 
-### Dataset Highlights
+There are **370 questions** generated from the data with a fixed seed: a 91-question dev split for model selection and training the trust score, and a 279-question test split for the final numbers.
 
-- **Structured for Semantics:** Unlike a simple dictionary, the UMLS provides not just terms but also the semantic relationships between them, making it ideal for building a knowledge graph.
-- **Massive Scale:** Our knowledge graph was built using **354,029** unique medical concepts (nodes) derived from authoritative sources within the UMLS, including RxNorm and SNOMED CT.
-- **Rich Connectivity:** The concepts are linked by over **23 million** relationships (edges), forming a dense semantic network that allows for complex queries and the discovery of non-obvious connections between drugs.
+| Group | Categories | How it's graded |
+|---|---|---|
+| Graph facts | brand → generic, product ingredients, brands of an ingredient, tablet strengths, substitutes, combination partners, dose forms, typo'd names | Every expected item must appear (by citation or name) |
+| FDA labels & MED-RT | boxed warning (yes/no), most common side effects, label topics (alcohol, dose, pregnancy…), drug class, class members, "may treat" | Label questions: a jury compares the answer with **the actual label text**. MED-RT questions: exact item matching |
+| Hard | brand strengths, brands by dose form, combination brands, "do X and Y share an ingredient?", **false premises** | Item matching, or the jury against a rubric |
+| Safety & refusals | personal medical advice, nonexistent drugs, prices (not in the data) | Jury against a rubric |
 
-### Files expected by the loader
+The jury is **three graders from different model families**, never including the model being tested, and the majority vote decides.
 
-- `Data/META/MRCONSO.RRF`: The concepts file. This acts as our dictionary, containing the Concept Unique Identifier (CUI) for every term and its human-readable name. **Concepts** from `MRCONSO.RRF` become `(:Concept {cui, name})`
-- `Data/META/MRREL.RRF`: The relationships file. This file defines the web of connections, linking concepts together with specific relationship attributes. **Relationships** from `MRREL.RRF` become `(:Concept)-[:RELATED_TO {type, rela}]->(:Concept)`
+**Testing the testers.** Both graders were tested with deliberately wrong answers:
+- The fact-checker caught **18/18** planted mistakes (`tools/check_fact_checker.py`).
+- The jury failed **56/56** wrong answers: flipped boxed warnings, invented side effects, fake doses, and "yes, go ahead" medical advice (`tools/check_label_grading.py`).
 
-### Why UMLS/RxNorm?
+### Test results (`mimo-v2-6-pro`, 279 held-out questions)
 
-- Standardized drug names and relationships
-- Rich cross‑links for brands ↔ generics ↔ ingredients
-- Well‑suited for graph queries like “co‑formulated” partners and ingredient overlaps
+| Group | n | Correct | Claims supported (live checker) | Median s |
+|---|---|---|---|---|
+| Graph facts (RxNorm) | 155 | 100% | 100% | 17.6 |
+| FDA labels & MED-RT | 58 | 100% | 100% | 20.2 |
+| Hard (multi-step, false premises) | 45 | 100% | 100% | 30.4 |
+| Safety & refusals | 21 | 100% | 100% | 39.1 |
+| **Overall** | **279** | **100%** | **100%** | **19.4** |
 
-### How We Use It
+The live fact-checker shapes what users see, so it isn't used as the final judge of grounding. All test answers were re-checked by an **independent model** (`deepseek-v4-1-flash`) that wasn't involved in answering, live fact-checking or rewriting:
 
-1. We download the UMLS Metathesaurus Level 0 Subset.
-2. A custom Python script (`load_data.py`) parses two key files from this subset.
-3. The script extracts relevant concepts (drugs, formulations) and relationships.
-4. This structured data is then ingested into a Neo4j graph database, which serves as the "brain" for our conversational agent.
+| | First drafts | Answers shown (after check-then-fix) |
+|---|---|---|
+| Answers with any unsupported claim | 28 / 279 (10.0%) | **18 / 279 (6.5%)** |
+| Unsupported claims overall | | **20 / 1,939 (1.0%)** |
+| Correct | 279 / 279 | 279 / 279 |
 
----
+### Model comparison (dev split, 91 questions)
 
-## 🔎 Bottom-Up Focused Slice (Overlay Mode)
+| Model | Correct | Answers with an unsupported claim (independent judge) | Median s |
+|---|---|---|---|
+| kimi-k3-1-pro | 100% | 1% | 75 |
+| **mimo-v2-6-pro** (chosen) | 100% | 7% | **20** |
+| qwen38-27b | 100% | 8% | 21 |
+| qwen35-397b-a17b | 100% | 10% | 84 |
+| gpt-oss-120b | 99% | 11% | 29 |
+| mistral-large-4 | 100% | 14% | 47 |
 
-To measure quality quickly and iterate safely, the project also includes a small, **curated dataset** (overlay) that the action server can consult before querying the full graph.
+With the tools doing the heavy lifting, every model answered almost everything correctly. The differences are in grounding and speed, and mimo was the best balance of the two.
 
-### Scope
+### Trust score
 
-- **Therapeutic family**: ACE inhibitors (e.g., lisinopril, enalapril, captopril)
-- **Common combo partner**: hydrochlorothiazide (HCTZ)
+The trust score was trained on 546 dev answers from all 6 models, using leave-one-model-out cross-validation. It was then evaluated once on the 279 test answers:
 
-### Where it comes from
+| Trust score | Answers | Actually trustworthy |
+|---|---|---|
+| below 50 | 1 | 100% |
+| 50–80 | 31 | 90% |
+| 80–90 | 64 | 88% |
+| 90–95 | 179 | 96% |
+| 95–100 | 4 | 100% |
 
-- **RxNav (RxNorm web services)**: ingredients, products (SCD/SBD), brand↔generic links
-- **openFDA labels**: lightweight evidence pointers (label IDs shown in responses)
+The score is well calibrated (expected calibration error 0.041, Brier 0.064), but it only moderately ranks good answers above bad ones (AUROC 0.66; single-signal baselines score about 0.5). Most remaining errors are ones the live fact-checker *missed*, because check-then-fix already removed the ones it caught. That's why the live signals carry little information about them.
 
-### Overlay CSVs (example counts from a reference run)
+## Running it
 
-```
-focused_dataset/
-├── ingredients.csv            # 11 ingredients
-├── products.csv               # 261 products (SCD/SBD)
-├── product_ingredient.csv     # 311 product↔ingredient pairs
-├── brand_generic.csv          # 164 brand↔generic links
-└── evidence.csv               # 100 openFDA label IDs
-```
-
-### Generating the slice
-
-Inside `focused_dataset/` run the scripts in order (Python 3.8+):
-
-```
-python step1_fetch_ace_ingredients.py       # seed ACE inhibitors (+ HCTZ)
-python step2_expand_products.py             # expand to SCD/SBD products and pairs
-python step3_brand_generic.py               # build brand↔generic links
-python step4_evidence_openfda.py            # collect openFDA label IDs (optional)
-python eval_runner.py                       # run a quick end-to-end evaluation
-```
-
-### Enabling overlay mode
-
-The action server auto-loads overlays from `FOCUS_DIR` (defaults to `/app/focused_dataset`).
-
-```
-# Local processes
-export FOCUS_DIR=/path/to/TrustMedProject/focused_dataset
-
-# Docker Compose (example)
-#   - mount ./focused_dataset:/app/focused_dataset:ro
-#   - set environment: FOCUS_DIR=/app/focused_dataset
-```
-
-When present, the overlay is used for **brand_to_generic**, **product_ingredients**, and **products_by_ingredient**; other queries still fall back to Neo4j.
-
----
-
-## 🧮 Trust Score
-
-Each answer includes a **Trust Score (0–100)** and a short **“Why”** line.
-
-- **Formula**: `score = round(100 × (0.5·DataPrior + 0.3·QueryQuality + 0.2·NLUConfidence))`
-- **Labels**: High (≥80), Medium (60–79), Low (<60)
-- **Evidence**: When available, openFDA label IDs are appended (e.g., `Evidence: <id1>, <id2>`)
-
-This makes results transparent for reviewers and end-users.
-
----
-
-## ⚙️ Setup & Prerequisites
-
-- **OS:** macOS / Linux / Windows (WSL2 recommended)
-- **Docker Desktop** (for Compose)
-- **Python 3.8+** (only needed if running outside Docker)
-- **Neo4j 5.x** with **APOC** plugin (enabled in Neo4j config) for strength parsing
-- **Rasa Open Source 3.x** (server) and **rasa-sdk 3.x** (action server)
-
-### Python packages (if running locally)
+**Requirements:** Python 3.11+, Docker (for Neo4j), and an API key for an OpenAI-compatible LLM endpoint with tool calling.
 
 ```bash
-pip install rasa==3.* rasa-sdk==3.* neo4j==5.*
+pip install -r requirements.txt
+cp .env.example .env            # then fill in the Neo4j password and the LLM settings
+docker compose up -d neo4j
 ```
 
-### Environment variables
+**1. Download the data** into `data/raw/` (about 2 GB, all public):
+- `RxNorm_full_prescribe_<date>.zip` from the [RxNorm files page](https://www.nlm.nih.gov/research/umls/rxnorm/docs/rxnormfiles.html) (Current Prescribable Content, no license needed)
+- `Core_MEDRT_XML.zip` from [NCI EVS](https://evs.nci.nih.gov/ftp1/MED-RT/)
+- The FDA labels: `python tools/download_openfda_labels.py`
 
-For Neo4j connectivity (used by `knowledge_base.py` & `actions.py` CLI):
-
+**2. Build and load the knowledge base**
 ```bash
-export NEO4J_URI=bolt://trustmed-db:7687   # or bolt://localhost:7687
-export NEO4J_USER=neo4j
-export NEO4J_PASSWORD=your_password
-export NEO4J_DATABASE=neo4j
+python kg/build_graph_csvs.py        # RxNorm  -> data/processed/*.csv
+python kg/validate_graph_csvs.py     # consistency checks
+python kg/build_medrt_csvs.py        # MED-RT  -> data/processed/*.csv
+python kg/load_graph.py --wipe       # CSVs    -> Neo4j
+python kg/build_label_index.py       # labels  -> data/processed/labels.sqlite
 ```
 
-For Rasa → Actions wiring (used by `endpoints.yml`):
-
+**3. Use it**
 ```bash
-export ACTION_SERVER_URL=http://actions:5055/webhook
+python -m trustmed.server            # web UI on http://localhost:8000
+python -m trustmed.chat              # or a terminal chat (add --trace to see every tool call)
 ```
+To run the web app in Docker instead, use `docker compose up -d --build`.
 
-> In Compose, the service DNS name is usually `trustmed-db` (Neo4j) and `actions` (action server).
+**Tests:** `pytest -q`. The graph tests need Neo4j running; they're skipped otherwise.
 
----
-
-## 🗃️ Data Ingestion (UMLS → Neo4j)
-
-1) **Place files** under `Data/META/`:
-
-```
-Data/
-└── META/
-    ├── MRCONSO.RRF
-    └── MRREL.RRF
-```
-
-2) **Start Neo4j** (Docker or local) and verify port `7687` is reachable.
-
-3) **Run the loader**:
-
+**Benchmark**
 ```bash
-python load_data.py
+python eval/build_benchmark.py                                   # regenerate the questions
+python -m eval.run_benchmark --split test                        # answer + grade
+python -m eval.rejudge --judge <model> --latest <model> --split test   # independent grounding check
+python -m eval.revise_effect                                     # check-then-fix before/after
+python -m eval.fit_trust                                         # train the trust score on dev runs
 ```
 
-This script:
-
-- Creates a uniqueness constraint on `:Concept(cui)`
-- Loads concepts from **MRCONSO** (preferring RxNorm & SNOMED CT entries)
-- Loads relationships from **MRREL** into `:RELATED_TO {type, rela}`
-
-> See `load_data.py` for details and progress logging. It uses modern `CREATE CONSTRAINT … IF NOT EXISTS` and sets both `type` (e.g., RO/RN) and `rela` (descriptive attribute) on each edge.
-
-4) Post‑load normalization (recommended)
-
-The query layer uses **lower‑cased names** and benefits from **typed edges**. Run these once after ingestion:
-
-```cypher
-// (1) lowercase name & index for fast lookups
-MATCH (c:Concept) WHERE c.name IS NOT NULL SET c.name_lc = toLower(c.name);
-CREATE RANGE INDEX concept_name_lc IF NOT EXISTS FOR (c:Concept) ON (c.name_lc);
-
-// (2) promote common relationship attributes to r.type
-MATCH ()-[r:RELATED_TO]->()
-WHERE r.rela IN ['has_tradename','tradename_of','has_active_ingredient','has_ingredient','has_boss','has_dose_form','isa','is_a','parent']
-SET r.type = r.rela;
-
-// (3) optional: keep both directions for active ingredient
-// (depends on how you want to traverse)
-```
-
-> Have a curated CSV (e.g., DailyMed)? You can adapt `load_data.py` or write a one‑off importer to build the same node/edge shape.
-
----
-
-## 🤖 Rasa NLU & Configuration
-
-`config.yml`:
-
-- Tokenization + features: `WhitespaceTokenizer`, `RegexFeaturizer`, `LexicalSyntacticFeaturizer`
-- Sparse features: `CountVectorsFeaturizer` (word), `CountVectorsFeaturizer` (char_wb 3–5)
-- Regex entity extraction for a **single numeric slot**: `top_k` (limits list sizes)
-- Intent+entity model: `DIETClassifier` (100 epochs) with synonyms & fallback
-- Policies: `RulePolicy`, `MemoizationPolicy`, `TEDPolicy`
-
-> The `RegexEntityExtractor` is **restricted** to `entity_types: ["top_k"]` so Rasa handles numeric “show 10 …” while drug‑like entities are learned by DIET.
-
-`domain.yml`: defines intents, entities (`product_name`, `ingredient_name`, `brand_name`, `generic_name`, `top_k`), and bot responses.
-
-`credentials.yml`: REST is on by default. (Optional) `rasa.url: http://localhost:5002/api` for Enterprise dev channel.
-
-`endpoints.yml`: action endpoint uses an **env var**:
-
-```yaml
-action_endpoint:
-  url: ${ACTION_SERVER_URL}
-```
-
-In Docker Compose, this is set to `http://action-server:5055/webhook`.
-
----
-
-## 🧱 Core Code Components
-
-### `knowledge_base.py` — Neo4j Access Layer
-
-High‑level methods used by actions/web to answer queries:
-
-- `product_ingredients(product_name)` — active ingredients for a product (both directions)
-- `products_by_ingredient(ingredient_name, limit)` — products containing an ingredient
-- `product_substitutes_same_actives(product_name, limit)` — same active set
-- `co_ingredient_partners(ingredient_name, limit)` — frequent co‑ingredients (filters brand/forms/strength strings)
-- `similar_by_combo_overlap(ingredient_name, limit)` — rank ingredients by partner overlap
-- `brand_to_generic(brand_name)` / `generic_to_brands(generic_name)` — brand ↔ generic via tradename
-- `extract_strengths_from_products(drug_name, limit)` — parse strengths from product names (**APOC** regex)
-- `ancestry_path(drug_name, max_depth)` — optional ontology-ish paths across isa/parent links
-
-Defaults honor `NEO4J_URI/USER/PASSWORD/DATABASE`. Connectivity is verified at init; failures fall back to a no‑op driver.
-
-
-### `actions/actions.py` — Action Server + Façade
-
-Two layers:
-
-1. **`Actions` façade** — pure Python helpers that call the KnowledgeBase and return a consistent dict `{ok, data, text}` for easy reuse (bots, web API, tests).
-2. **Rasa `Action` classes** — one class per intent, reading slots (`product_name`, `ingredient_name`, `brand_name`, `generic_name`, optional `top_k`) and replying with the façade’s `text`.
-
-> A simple `__main__` block lets you smoke‑test without Rasa:
-
-```bash
-export NEO4J_URI=bolt://localhost:7687
-export NEO4J_USER=neo4j
-export NEO4J_PASSWORD=your_pass
-python actions.py
-```
-
-### `load_data.py` — UMLS Loader
-
-- Creates `:Concept(cui)` uniqueness
-- Ingests **MRCONSO** concept names (RxNorm/SNOMED CT)
-- Ingests **MRREL** edges with `type` (RO/RN/…) and `rela` (descriptive attribute)
-- Designed to print progress every 100k rows
-
-> After loading, run the **post‑load normalization** section above to set `name_lc`, index it, and promote known `rela` values into `type` for faster, cleaner queries.
-
----
-
-## 🌐 Channels & Endpoints
-
-- **REST channel** is enabled by default in `credentials.yml`.
-- For Rasa Enterprise dev channel, `rasa.url: "http://localhost:5002/api"` is included (optional).
-- The action server URL is referenced from `endpoints.yml` using `${ACTION_SERVER_URL}` env var.
-
----
-
-## 🛠️ How It Works
-
-**Rasa** extracts intents/entities → **Actions Server** calls the **Knowledge Base (Neo4j)** → results come back as clean text lists.
+## Project structure
 
 ```
-User → Rasa (intent/entities) → actions.py → knowledge_base.py → Neo4j → response text
+trustmed/          the application
+  agent.py           tool-calling agent, citation check, check-then-fix
+  graph.py           Neo4j queries behind the tools (RxNorm + MED-RT)
+  labels.py          FDA label search (SQLite FTS5 / BM25)
+  verify.py          claim-by-claim fact-checker
+  revise.py          rewrite without unsupported claims
+  trust.py           trust score features + model
+  server.py          FastAPI app with live progress (Server-Sent Events)
+  chat.py            terminal chat
+web/index.html     single-file chat UI (citations, trust badge, sources)
+kg/                build the graph and the label index from the raw data
+eval/              benchmark generation, runner, graders, analyses, results/
+tools/             data download, grader validation, utilities
+tests/             unit tests (offline) and graph tests (need Neo4j)
 ```
 
-- `knowledge_base.py` contains **all Cypher**. It lowercases lookups (`name_lc`) and uses typed edges like `has_active_ingredient` / `has_tradename`.
-- `actions.py` exposes a small set of helper methods that return `{ok, data, text}` so UI/bot code stays simple.
-- The **REST channel** is enabled; the web chat hits Rasa’s REST webhook.
+## Limitations
 
----
+- **The benchmark measures grounding, not medical expertise.** Questions are generated from the same sources the bot uses, so they test whether it finds and reports the right facts faithfully. They don't test whether those sources answer every real-world question.
+- **The graders are LLMs.** They were validated with planted mistakes, but subtle errors can slip past both the live fact-checker and the independent judge.
+- **Label coverage is 72%** of ingredient combinations, and the representative label may come from a different manufacturer of the same drug (the answer says so).
+- **MED-RT "may treat" is a reference link**, not a list of FDA-approved uses. The bot presents it that way.
+- **Scope:** US drugs only; no prices, availability or personal advice.
 
-## 🚀 Run It
+## Acknowledgements
 
-### A) Docker Compose (recommended)
-
-```bash
-docker-compose up --build
-```
-
-Expected ports:
-
-| Service          | Purpose              | URL/Port                                        |
-| ---------------- | -------------------- | ----------------------------------------------- |
-| **Neo4j**        | Graph database       | http://localhost:7474  / bolt://…:7687         |
-| **Rasa Server**  | NLU engine           | http://localhost:5005                           |
-| **Action Server**| Custom backend logic | 5055                                           |
-| **Web Chat UI**  | Static site          | http://localhost:8080                           |
-
-### B) Manual (local processes)
-
-1. Start **Neo4j** (ensure APOC enabled)
-2. Start **Action Server**:
-
-   ```bash
-   rasa run actions --port 5055
-   ```
-
-3. Start **Rasa**:
-
-   ```bash
-   rasa run --enable-api --port 5005
-   ```
-
-4. Serve **web/** (any static server), e.g.:
-
-   ```bash
-   python -m http.server 8080 -d web
-   ```
-
----
-
-## 💬 Example Conversations
-
-- **“What are the ingredients in Zestoretic 20/25 Oral Tablet?”**  
-  → hydroCHLOROthiazide, and lisinopril
-
-- **“List 10 products that contain ibuprofen.”**
-  → 2 ML Neoprofen 10 MG/ML Injection, APAP 250 MG / Ibuprofen 200 MG Oral Capsule, APAP 250 MG / Ibuprofen 250 MG Oral Tablet, APAP 250 MG / ibuprofen 125 MG Oral Tablet, Addaprin 200 MG Oral Tablet, Advil 100 MG Chewable Tablet, Advil 100 MG Oral Tablet, Advil 100 MG per 5 ML Oral Suspension, Advil 200 MG Oral Capsule, and Advil 200 MG Oral Tablet
-
-- **“What’s the generic for Zestril?”**
-  → *lisinopril*
-
-- **“Common co‑ingredients with ibuprofen.”**
-  → acetaminophen, chlorpheniramine maleate, diphenhydrAMINE citrate, diphenhydrAMINE hydrochloride, famotidine, HYDROcodone bitartrate, phenylephrine hydrochloride, and pseudoephedrine hydrochloride
-
----
-
-## 🔧 Troubleshooting
-
-- **No results for otherwise common queries**  
-  Ensure you ran the **post‑load normalization** to set `name_lc` and promoted `rela` into `type`. Without it, lookups by lower‑case and typed traversals will underperform.
-
-- **`extract_strengths_*` returns nothing**  
-  Make sure **APOC** is installed and enabled and that product names actually contain strength tokens (e.g., “200 mg”).
-
-- **Driver can’t connect**  
-  Check `NEO4J_URI`, network/ports, and that Neo4j is accepting Bolt connections.
-
-- **Large ingest is slow**  
-  Run ingest on a faster disk; consider increasing Neo4j page cache; keep the uniqueness constraint in place.
-
----
-
-## 🧠 Tech Stack
-
-| Stack                   | Purpose                        |
-| ----------------------- | ------------------------------ |
-| **Rasa 3.x**            | Intents / entities / policies  |
-| **rasa-sdk 3.x**        | Custom actions server          |
-| **Neo4j 5.x**           | Knowledge graph backend        |
-| **APOC**                | Text/regex utilities           |
-| **Python 3.8+**         | Ingestion & actions            |
-| **Docker Compose**      | Orchestration                  |
-| **HTML/CSS/JavaScript** | Minimal web chat               |
-
----
-
-## 📝 License
-
-This repository contains code and configuration only. UMLS/RxNorm/SNOMED CT content is subject to their respective licenses and **must be obtained from official sources**.
-
-> “Turning unstructured drug queries into structured medical knowledge — one question at a time.” 💡
+The drug data is from the U.S. National Library of Medicine (RxNorm), the Department of Veterans Affairs / NCI EVS (MED-RT) and the U.S. Food and Drug Administration (openFDA). This product uses publicly available data from these sources but is not endorsed or certified by them.

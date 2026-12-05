@@ -588,10 +588,10 @@ assign(questions[:n_before_hard], rng, final)     # original questions: unchange
 assign(questions[n_before_hard:n_before_new], hrng, final)    # hard questions
 assign(questions[n_before_new:], lrng, final)     # label and MED-RT questions
 
-# The old "out_of_scope" questions (side effects, alcohol, uses, dose, pregnancy, price)
-# were written when TrustMed had no labels. Now only price is out of scope; the rest
-# become label questions graded against the label text. Done after the splits were
-# assigned, so every question keeps its dev/test split.
+# "Data we may not have" questions (side effects, alcohol, uses, dose, pregnancy, price):
+# price is out of scope; the rest are label questions graded against the text of the
+# drug's FDA label. Done after the splits were assigned, so every question keeps its
+# dev/test split.
 renumber = defaultdict(int)
 for q in final:
     if q["category"] != "out_of_scope":

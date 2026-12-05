@@ -27,7 +27,7 @@ What it does:
      stores them in SQLite with full-text search (FTS5, BM25 ranking).
 
 Usage (from the repo root):
-    python kg/build_label_index.py                 # all files (10-30 minutes)
+    python kg/build_label_index.py                 # all 14 files (about 1-2 minutes)
     python kg/build_label_index.py --files 1       # quick test on one file
 Needs: pip install ijson
 """

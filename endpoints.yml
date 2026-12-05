@@ -1,3 +1,0 @@
-action_endpoint:
-  url: ${ACTION_SERVER_URL}
-

@@ -15,7 +15,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import random
 from pathlib import Path
 
 from trustmed.trust import FEATURES, WEIGHTS_FILE, TrustScorer, features_from_record
@@ -156,7 +155,7 @@ def main():
 
     # Leave-one-model-out: train on 5 models, score the 6th, repeat.
     cv_scores, cv_y, base = [], [], {"Citations verified only": [], "Fact-check share only": [],
-                                      "Old-style fixed score": []}
+                                      "Constant score": []}
     for held in models:
         train = [d for d in data if d["model"] != held]
         test = [d for d in data if d["model"] == held]
@@ -166,7 +165,7 @@ def main():
             cv_y.append(d["y"])
             base["Citations verified only"].append(d["x"]["citations_ok"])
             base["Fact-check share only"].append(d["x"]["claim_support"])
-            base["Old-style fixed score"].append(0.89)  # old TrustMed gave ~89 almost always
+            base["Constant score"].append(0.89)  # the same score for every answer
 
     b, w = calibrate(data, *fit(data))
     WEIGHTS_FILE.write_text(json.dumps({

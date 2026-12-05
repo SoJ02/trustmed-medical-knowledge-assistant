@@ -1,10 +1,9 @@
-# keep actions/ included
-__pycache__/
-*.pyc
-*.pyo
-*.log
+.git
 .env
 .venv
-.git
-.gitignore
-node_modules/
+venv
+__pycache__/
+*.pyc
+.pytest_cache
+data/raw
+eval/results
