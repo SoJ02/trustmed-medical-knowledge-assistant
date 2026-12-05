@@ -6,8 +6,11 @@ An LLM agent never answers from memory. It queries a **Neo4j knowledge graph** b
 
 > ⚠️ TrustMed shares general drug information, not medical advice. It declines personal decisions ("Can I double my dose?") and points to a pharmacist or doctor.
 
-<!-- Screenshot: add docs/screenshot.png and uncomment
-![TrustMed chat](docs/screenshot.png) -->
+<p align="center">
+  <img src="docs/screenshot-answer.png" alt="TrustMed answering a side-effects question from the FDA label, with numbered citations and a trust badge" width="49%">
+  <img src="docs/screenshot-details.png" alt="The 'How I got this' panel: sources, why this trust score, claim-by-claim fact-check and the lookups the agent made" width="49%">
+</p>
+<p align="center"><em>Left: an answer quoted from the FDA label, every fact numbered and linked. Right: "How I got this": sources, trust-score reasons, the claim-by-claim fact-check and every lookup.</em></p>
 
 ## Results at a glance
 

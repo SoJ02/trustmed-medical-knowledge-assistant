@@ -102,6 +102,26 @@ def _labels_seen(r: AgentResult) -> dict[str, dict[str, Any]]:
     return out
 
 
+def _names_seen(r: AgentResult) -> dict[str, str]:
+    """RxCUI -> name for every concept that appeared in a tool result, so the page
+    can say "searched the label of amlodipine" instead of "of RxCUI 17767"."""
+    names: dict[str, str] = {}
+
+    def walk(obj):
+        if isinstance(obj, dict):
+            rx, nm = obj.get("rxcui"), obj.get("name")
+            if isinstance(rx, (str, int)) and isinstance(nm, str):
+                names.setdefault(str(rx), nm)
+            for v in obj.values():
+                walk(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                walk(v)
+    for c in r.tool_calls:
+        walk(c.result)
+    return names
+
+
 def payload(r: AgentResult, agent: TrustMedAgent) -> dict[str, Any]:
     cites = []
     for rx in r.cited_rxcuis:
@@ -124,6 +144,7 @@ def payload(r: AgentResult, agent: TrustMedAgent) -> dict[str, Any]:
         return [] if v is None else [{"claim": c.claim, "supported": c.verdict == "supported",
                                       "reason": c.reason} for c in v.claims]
     v = r.verification
+    names = _names_seen(r)
     return {
         "answer": r.answer,
         "citations": cites,
@@ -133,6 +154,7 @@ def payload(r: AgentResult, agent: TrustMedAgent) -> dict[str, Any]:
         "revised": r.revised,
         "removed": [c["claim"] for c in claims(r.original_verification) if not c["supported"]],
         "steps": [{"tool": c.name, "arguments": c.arguments, "ok": c.result.get("ok", True),
+                   "names": names,
                    "seconds": c.seconds} for c in r.tool_calls],
         "model": r.model,
         "seconds": r.seconds,

@@ -66,3 +66,13 @@ def test_rejects_empty_and_huge_questions(client):
 def test_index_page_is_served(client):
     r = client.get("/")
     assert r.status_code == 200 and "TrustMed" in r.text
+
+
+def test_steps_carry_drug_names_for_the_page():
+    from trustmed.agent import AgentResult, ToolCallRecord
+    r = AgentResult(question="q", answer="a", model="m")
+    r.tool_calls.append(ToolCallRecord("resolve_drug", {"text": "amlodipine"},
+                                       {"ok": True, "candidates": [{"rxcui": "17767", "name": "amlodipine"}]}, 0.1))
+    r.tool_calls.append(ToolCallRecord("search_drug_label", {"rxcui": "17767"}, {"ok": True}, 0.1))
+    p = server.payload(r, TrustMedAgent(graph=GraphWithNodes(), client=FakeClient([]), model="m", verify=False))
+    assert p["steps"][1]["names"]["17767"] == "amlodipine"

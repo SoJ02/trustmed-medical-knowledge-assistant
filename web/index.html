@@ -119,7 +119,7 @@
 <body>
 <header>
   <div class="logo">Trust<span>Med</span></div>
-  <div class="tagline">Drug facts from RxNorm. Every claim checked.</div>
+  <div class="tagline">Drug facts from RxNorm, MED-RT and FDA labels. Every claim checked.</div>
   <div class="data-pill" id="dataPill">Connecting…</div>
   <button class="new-chat" id="newChat" title="Start a new conversation">New chat</button>
 </header>
@@ -241,7 +241,7 @@ function renderMarkdown(md, cite) {
 function describeStep(step, byId) {
   const a = step.arguments || {};
   const rx = a.rxcui || a.ingredient_rxcui || a.drug_rxcui;
-  const what = rx ? ((byId[rx] && byId[rx].name) || `RxCUI ${rx}`) : "";
+  const what = rx ? ((byId[rx] && byId[rx].name) || (step.names && step.names[rx]) || `RxCUI ${rx}`) : "";
   const extras = [];
   if (a.dose_form) extras.push(a.dose_form);
   if (a.product_type && a.product_type !== "all") extras.push(a.product_type + " only");
@@ -377,7 +377,7 @@ function init() {
         ${t ? `<section><h5>Why this trust score</h5><ul>${reasons || "<li>No drug facts to check</li>"}</ul></section>` : ""}
         ${claims.length ? `<section><h5>Fact-check by ${escapeHtml(fc.judge)}</h5><ul>${claimList}</ul></section>` : ""}
         ${r.revised ? `<section class="removed"><h5>Removed by the fact-checker</h5><ul>${r.removed.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></section>` : ""}
-        ${steps ? `<section><h5>Knowledge-graph lookups</h5><ol>${steps}</ol></section>` : ""}
+        ${steps ? `<section><h5>Lookups</h5><ol>${steps}</ol></section>` : ""}
         <section><h5>Model</h5>${escapeHtml(r.model)} · ${r.tokens.in.toLocaleString()} tokens in, ${r.tokens.out.toLocaleString()} out</section>
       </div>`;
     const toggle = card.querySelector(".toggle"), details = card.querySelector(".details");
