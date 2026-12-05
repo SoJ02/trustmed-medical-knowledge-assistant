@@ -9,6 +9,10 @@ fix step with the same saved tool results, and compare before vs after with
 Usage (from the repo root):
     python -m eval.replay_revise                       # latest mimo-v2-6-pro test run
     python -m eval.replay_revise --latest MODEL --split dev
+
+For runs made with check-then-fix switched ON (all runs since Dec 4), use
+eval/revise_effect.py instead: it compares the saved first drafts with the
+answers shown.
 """
 from __future__ import annotations
 
@@ -17,6 +21,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from trustmed.agent import KEEP_SHARE, MIN_GUARD_CHARS
 from trustmed.config import settings
 from trustmed.revise import revise_answer
 from trustmed.verify import FactChecker
@@ -69,6 +74,8 @@ def main():
         out = {"id": r["id"], "original": r["answer"], "revised": new, "accepted": False}
         if not new or new == r["answer"]:
             return out
+        if len(r["answer"]) >= MIN_GUARD_CHARS and len(new) < KEEP_SHARE * len(r["answer"]):
+            return out   # same guard as the live agent: the rewrite dropped too much
         v = live.check(r["question"], new, ev)
         out["live_after"] = [c.claim for c in v.unsupported]
         if v.error or len(v.unsupported) >= len(flagged):

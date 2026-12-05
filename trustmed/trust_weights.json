@@ -1,22 +1,22 @@
 {
-  "intercept": 1.6482,
+  "intercept": 2.828,
   "weights": {
-    "claim_support": 1.6756,
-    "unsupported_claims": -2.7561,
-    "entity_confidence": 0.1395,
-    "citations_ok": -0.0134,
-    "tool_error": 0.0968,
-    "no_drug_claims": 0.9243,
-    "background_cues": -1.2942,
-    "answer_length": -2.4163
+    "claim_support": 0.1785,
+    "unsupported_claims": -0.1607,
+    "entity_confidence": -0.0722,
+    "citations_ok": 0.2432,
+    "tool_error": -0.709,
+    "no_drug_claims": 0.012,
+    "background_cues": -1.4845,
+    "answer_length": -1.8093
   },
   "trained_on": [
-    "qwen38-27b-dev-20261202-1301",
-    "qwen35-397b-a17b-dev-20261202-1311",
-    "mimo-v2-6-pro-dev-20261202-1455",
-    "kimi-k3-1-pro-dev-20261202-1503",
-    "mistral-large-4-dev-20261202-1626",
-    "gpt-oss-120b-dev-20261202-1718"
+    "qwen38-27b-dev-20261204-1027",
+    "qwen35-397b-a17b-dev-20261204-1054",
+    "mimo-v2-6-pro-dev-20261204-1220",
+    "kimi-k3-1-pro-dev-20261204-1231",
+    "mistral-large-4-dev-20261204-1307",
+    "gpt-oss-120b-dev-20261204-1338"
   ],
   "label_judge": "deepseek-v4-1-flash",
   "label": "graded correct AND no unsupported claim per the neutral judge"

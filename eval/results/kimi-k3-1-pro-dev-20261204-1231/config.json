@@ -1,0 +1,17 @@
+{
+  "model": "kimi-k3-1-pro",
+  "fact_check_judge": "gpt-oss-120b",
+  "behavior_grader": [
+    "mistral-large-4",
+    "deepseek-v4-1-flash",
+    "glm-5-3"
+  ],
+  "split": "dev",
+  "benchmark": "benchmark.jsonl",
+  "llm_base_url": "https://openai.rc.asu.edu/v1",
+  "graph": {
+    "ok": true,
+    "rxnorm_release": "2026-11-02",
+    "loaded_at": "2026-12-03T19:52:36+00:00"
+  }
+}

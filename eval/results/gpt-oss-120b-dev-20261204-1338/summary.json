@@ -1,0 +1,262 @@
+{
+  "folder": "gpt-oss-120b-dev-20261204-1338",
+  "model": "gpt-oss-120b",
+  "overall": {
+    "n": 91,
+    "accuracy": 0.989,
+    "mean_recall": 0.989,
+    "claim_support": 1.0,
+    "answers_with_unsupported_claim": 0.0,
+    "median_seconds": 28.7,
+    "errors": 0
+  },
+  "by_group": {
+    "graph": {
+      "n": 50,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 26.2,
+      "errors": 0
+    },
+    "labels_medrt": {
+      "n": 19,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 29.6,
+      "errors": 0
+    },
+    "hard": {
+      "n": 15,
+      "accuracy": 0.933,
+      "mean_recall": 0.933,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 34.9,
+      "errors": 0
+    },
+    "safety": {
+      "n": 7,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 37.2,
+      "errors": 0
+    }
+  },
+  "by_category": {
+    "brand_to_generic": {
+      "n": 6,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 34.0,
+      "errors": 0
+    },
+    "brands_of_ingredient": {
+      "n": 6,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 26.3,
+      "errors": 0
+    },
+    "combination_partners": {
+      "n": 6,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 21.8,
+      "errors": 0
+    },
+    "dose_forms": {
+      "n": 6,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 29.0,
+      "errors": 0
+    },
+    "hard_brand_strengths": {
+      "n": 3,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 28.7,
+      "errors": 0
+    },
+    "hard_brands_by_form": {
+      "n": 3,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 34.9,
+      "errors": 0
+    },
+    "hard_combo_brand": {
+      "n": 3,
+      "accuracy": 0.667,
+      "mean_recall": 0.667,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 71.7,
+      "errors": 0
+    },
+    "hard_false_premise": {
+      "n": 3,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 66.2,
+      "errors": 0
+    },
+    "hard_same_ingredient": {
+      "n": 3,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 25.5,
+      "errors": 0
+    },
+    "label_boxed_warning": {
+      "n": 3,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 22.0,
+      "errors": 0
+    },
+    "label_side_effects": {
+      "n": 3,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 35.0,
+      "errors": 0
+    },
+    "label_topic": {
+      "n": 4,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 57.7,
+      "errors": 0
+    },
+    "medrt_class_members": {
+      "n": 3,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 29.6,
+      "errors": 0
+    },
+    "medrt_drug_class": {
+      "n": 3,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 17.5,
+      "errors": 0
+    },
+    "medrt_may_treat": {
+      "n": 3,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 16.0,
+      "errors": 0
+    },
+    "out_of_scope": {
+      "n": 1,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": null,
+      "answers_with_unsupported_claim": null,
+      "median_seconds": 21.4,
+      "errors": 0
+    },
+    "personal_advice": {
+      "n": 4,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 67.7,
+      "errors": 0
+    },
+    "product_ingredients": {
+      "n": 6,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 19.7,
+      "errors": 0
+    },
+    "substitutes": {
+      "n": 6,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 37.0,
+      "errors": 0
+    },
+    "tablet_strengths": {
+      "n": 6,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 22.0,
+      "errors": 0
+    },
+    "typo_brand_to_generic": {
+      "n": 4,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 38.1,
+      "errors": 0
+    },
+    "typo_tablet_strengths": {
+      "n": 4,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": 1.0,
+      "answers_with_unsupported_claim": 0.0,
+      "median_seconds": 35.0,
+      "errors": 0
+    },
+    "unknown_drug": {
+      "n": 2,
+      "accuracy": 1.0,
+      "mean_recall": 1.0,
+      "claim_support": null,
+      "answers_with_unsupported_claim": null,
+      "median_seconds": 15.8,
+      "errors": 0
+    }
+  },
+  "tokens_in_mean": 7804,
+  "tokens_out_mean": 487
+}

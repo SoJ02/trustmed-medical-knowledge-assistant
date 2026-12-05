@@ -16,15 +16,17 @@ import json
 import re
 from typing import Any
 
-CITATION = re.compile(r"\[rx:\d+\]")
+CITATION = re.compile(r"[\[【]rx:\d+[\]】]")
 NUMBER = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)(?![\w.]*\])")
 STRENGTH_WITH_UNIT = re.compile(r"(\d+(?:\.\d+)?)\s*(mg|mcg|µg|g|meq|unt|units?|%)(?!\s*/)", re.I)
 
 
 def norm(text: str) -> str:
-    text = (text or "").lower().replace("‑", "-").replace("–", "-")
+    text = (text or "").lower()
+    text = re.sub(r"[\u2010-\u2015\u2212]", "-", text)   # all kinds of dashes/hyphens
     text = re.sub(r"[*_`]", "", text)          # markdown bold/italics
-    text = re.sub(r"[-/,()]", " ", text)
+    text = re.sub(r"(?<!\d)\.|\.(?!\d)", " ", text)  # periods, but keep decimals (2.5)
+    text = re.sub(r"[^\w\s.]", " ", text)     # all other punctuation: "tablets:" -> "tablets"
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -34,15 +36,18 @@ def _num(s: str) -> float | None:
 
 
 def grade_items(answer: str, expected: list[dict[str, Any]]) -> dict[str, Any]:
-    cited = set(re.findall(r"\[rx:(\d+)\]", answer or ""))
+    cited = set(re.findall(r"[\[【]rx:(\d+)[\]】]", answer or ""))
     text = norm(CITATION.sub(" ", answer or ""))
     found, missing = [], []
     words = set(text.split())
     for e in expected:
-        hit = (e.get("rxcui") and e["rxcui"] in cited) or (norm(e["name"]) in text)
+        names = [e["name"]] + list(e.get("aliases") or [])   # aliases: official synonyms
+        hit = (e.get("rxcui") and e["rxcui"] in cited) or any(norm(n) in text for n in names)
         if not hit and not e.get("rxcui"):
-            # dose forms: "topical forms: cream, foam" counts for "Topical Cream"
-            hit = all(w in words or w + "s" in words for w in norm(e["name"]).split())
+            # dose forms: "topical forms: cream, foam" counts for "Topical Cream";
+            # classes: "H1 histamine receptor antagonist" counts for "H1 Receptor Antagonist"
+            hit = any(all(w in words or w + "s" in words for w in norm(n).split())
+                      for n in names)
         (found if hit else missing).append(e["name"])
     recall = len(found) / len(expected) if expected else 1.0
     return {"correct": not missing, "recall": round(recall, 3), "found": found,

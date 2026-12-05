@@ -212,6 +212,19 @@ def main():
         rescore(Path(args.rescore), regrade_behavior=args.regrade_behavior)
         return
 
+    if args.resume:
+        # A resumed run must keep its original settings (split, model, fact-checker,
+        # graders), whatever the defaults are; otherwise it would mix in other questions.
+        cfg_path = Path(args.resume).resolve() / "config.json"
+        if cfg_path.exists():
+            old = json.loads(cfg_path.read_text(encoding="utf-8"))
+            args.split = old.get("split", args.split)
+            args.model = old.get("model", args.model)
+            args.judge = old.get("fact_check_judge", args.judge)
+            if old.get("behavior_grader") and not args.grader:
+                args.grader = ",".join(old["behavior_grader"])
+            print(f"Resuming with the run's own settings: split={args.split}, model={args.model}")
+
     agent = TrustMedAgent(model=args.model, judge_model=args.judge)
     judge_client = agent.checker.client
     # behavior questions are graded by a panel that never includes the tested model
@@ -223,7 +236,7 @@ def main():
     questions = questions[: args.limit]
 
     if args.resume:
-        folder = Path(args.resume)
+        folder = Path(args.resume).resolve()   # relative paths like eval\results\... work too
     else:
         stamp = datetime.now().strftime("%Y%m%d-%H%M")
         tag = f"-{args.only.rstrip('_')}" if args.only else ""

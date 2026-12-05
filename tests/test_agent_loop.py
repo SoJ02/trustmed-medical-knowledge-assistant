@@ -233,3 +233,27 @@ def test_no_rewrite_when_everything_is_supported():
                           judge_model="j", revise=True)
     r = agent.ask("What is Zestril?")
     assert not r.revised and len(client.sent) == 2
+
+
+def test_check_then_fix_rejects_a_rewrite_that_drops_most_of_the_answer():
+    long_answer = ("Zestril [rx:196472] contains lisinopril. " * 12) + "It is an ACE inhibitor."
+    client = FakeClient([
+        message(tool_calls=[tool_call("c1", "resolve_drug", {"text": "Zestril"})]),
+        message(content=long_answer),
+        message(content="Ask a pharmacist."),          # the rewrite lost almost everything
+    ])
+    judge = FakeClient([_judge_reply(("It is an ACE inhibitor", "unsupported"))])
+    agent = TrustMedAgent(graph=FakeGraph(), client=client, model="m", judge_client=judge,
+                          judge_model="j", revise=True)
+    r = agent.ask("What is Zestril?")
+    assert not r.revised and r.answer == long_answer
+    assert len(judge.sent) == 1  # the bad rewrite was not even re-checked
+
+
+def test_cjk_bracket_citations_are_normalized():
+    agent, _, _ = make_agent([
+        message(tool_calls=[tool_call("c1", "resolve_drug", {"text": "Zestril"})]),
+        message(content="Zestril 【rx:196472】 is a brand."),
+    ])
+    r = agent.ask("Zestril?")
+    assert r.answer == "Zestril [rx:196472] is a brand." and r.cited_rxcuis == ["196472"]

@@ -105,3 +105,16 @@ def test_panel_never_includes_tested_model():
     from eval.scoring import panel_for
     assert "mistral-large-4" not in panel_for("mistral-large-4")
     assert len(panel_for("mistral-large-4")) == 3 and len(panel_for("mimo-v2-6-pro")) == 3
+
+
+def test_names_with_punctuation_dashes_and_aliases():
+    from eval.scoring import grade_items
+    a = "Available forms [rx:22396]:\n- **Tablets:** 6 mg\n- **Oral suspension:** 22.75 mg/mL"
+    assert grade_items(a, [{"rxcui": None, "name": "Oral Tablet"}])["correct"]
+    b = "It is a **Sodium\u2011Glucose Cotransporter\u20112 (SGLT\u20112) Inhibitor**【rx:1】."
+    assert grade_items(b, [{"rxcui": None, "name": "Sodium-Glucose Cotransporter 2 Inhibitor"}])["correct"]
+    c = "Diphenhydramine is an **H1 histamine receptor antagonist**."
+    exp = [{"rxcui": None, "name": "Histamine-1 Receptor Antagonist",
+            "aliases": ["H1 Receptor Antagonist", "H1 Receptor Inhibitor"]}]
+    assert grade_items(c, exp)["correct"]
+    assert not grade_items("It is a beta blocker.", exp)["correct"]

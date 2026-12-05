@@ -528,8 +528,10 @@ templates = ["What drug class is {x} in?", "What type of drug is {x}?",
              "Which drug class does {x} belong to?"]
 for i in lsample(pool, NEW_PER_CATEGORY):
     c = classes[next(iter(epc_of[i]))]
+    aliases = [a for a in (c["synonyms"] or "").split("|") + (c["nicknames"] or "").split("|") if a]
     add("medrt_drug_class", lrng.choice(templates).format(x=name(i)), "items",
-        [{"rxcui": None, "name": c["display_name"]}], subject=item(i), source="MED-RT EPC")
+        [{"rxcui": None, "name": c["display_name"], "aliases": aliases}], subject=item(i),
+        source="MED-RT EPC")
 
 # M2) members of a drug class (same rule as the tool: the class plus subclasses, 3 levels)
 def members(nui, depth=3):

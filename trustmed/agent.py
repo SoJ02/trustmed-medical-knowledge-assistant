@@ -28,6 +28,11 @@ from .graph import DrugGraph
 
 MAX_STEPS = 8                 # tool-calling rounds before we force an answer
 MAX_TOOL_RESULT_CHARS = 12000  # keep tool results from flooding the model
+# Check-then-fix should remove a claim or two, not most of the answer. A rewrite that
+# keeps less than half of a longer answer is rejected (seen in the benchmark: a model
+# occasionally returned only the last sentence).
+KEEP_SHARE = 0.5
+MIN_GUARD_CHARS = 300
 NO_LOOKUP_REMINDER = ("(System check) You answered without calling any tool. Every drug fact "
                       "must come from the tools: if the question involves a drug, look it up "
                       "now and answer from the results. If it needs no drug facts, repeat "
@@ -290,7 +295,9 @@ def _message_to_dict(msg: Any) -> dict[str, Any]:
 
 
 def _strip_thinking(text: str) -> str:
-    return re.sub(r"<think>.*?</think>", "", text or "", flags=re.S).strip()
+    text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.S).strip()
+    # some models write citations with CJK brackets: 【rx:123】 -> [rx:123]
+    return re.sub(r"【((?:rx|label):[^】\s]+)】", r"[\1]", text)
 
 
 class TrustMedAgent:
@@ -380,6 +387,8 @@ class TrustMedAgent:
                                    evidence, self.reasoning_effort)
         if not new_answer or new_answer == result.answer:
             return
+        if len(result.answer) >= MIN_GUARD_CHARS and len(new_answer) < KEEP_SHARE * len(result.answer):
+            return  # the rewrite threw away far more than the flagged claims; keep the original
         new_v = self.checker.check(question, new_answer, evidence)
         if new_v.error or len(new_v.unsupported) >= len(v.unsupported):
             return  # the rewrite didn't help; keep the original

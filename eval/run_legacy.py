@@ -70,7 +70,7 @@ def main():
         q["id"] = f"legacy-{k:03d}"
     agent = TrustMedAgent(model=args.model, verify=False)  # grading here is rule-based
 
-    folder = Path(args.resume) if args.resume else (
+    folder = Path(args.resume).resolve() if args.resume else (
         ROOT / "eval" / "results" / f"legacy-{agent.model}-{datetime.now():%Y%m%d-%H%M}")
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / "results.jsonl"
