@@ -1,0 +1,2501 @@
+{
+ "recorded_at": "2026-12-05T03:25:00+00:00",
+ "model": "mimo-v2-6-pro",
+ "fact_checker": "gpt-oss-120b",
+ "graph": {
+  "ok": true,
+  "rxnorm_release": "2026-11-02",
+  "loaded_at": "2026-12-03T19:52:36+00:00"
+ },
+ "labels": {
+  "openfda_export_date": "2026-12-03",
+  "labels": "3823",
+  "passages": "139205",
+  "files_read": "14",
+  "labels_read": "265297",
+  "labels_linked": "64594"
+ },
+ "items": [
+  {
+   "question": "What is the generic for Zestril?",
+   "progress": [
+    "Thinking about the question…",
+    "Looking up “Zestril”",
+    "Matched: Zestril",
+    "Reading the results…",
+    "Getting details…",
+    "Reading the results…",
+    "Fact-checking every claim against the sources…",
+    "Removing 1 unsupported statement…"
+   ],
+   "result": {
+    "answer": "**Zestril** is a brand name; its generic ingredient is **lisinopril** [rx:29046]. Zestril is listed in RxNorm as a brand containing lisinopril [rx:196472].\n\nGeneric lisinopril oral tablets corresponding to Zestril products are available in these strengths [rx:196472]:\n\n- 2.5 mg [rx:311353]\n- 5 mg [rx:311354]\n- 10 mg [rx:314076]\n- 20 mg [rx:314077]\n- 30 mg [rx:205326]\n- 40 mg [rx:197884]\n\nThese are the same ingredient, strength, and dose form as the Zestril products. For questions about whether a switch is appropriate for you, ask your pharmacist or doctor.",
+    "citations": [
+     {
+      "kind": "rx",
+      "id": "29046",
+      "rxcui": "29046",
+      "name": "lisinopril",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "196472",
+      "rxcui": "196472",
+      "name": "Zestril",
+      "type": "brand name",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "311353",
+      "rxcui": "311353",
+      "name": "lisinopril 2.5 MG Oral Tablet",
+      "type": "generic product",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "311354",
+      "rxcui": "311354",
+      "name": "lisinopril 5 MG Oral Tablet",
+      "type": "generic product",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "314076",
+      "rxcui": "314076",
+      "name": "lisinopril 10 MG Oral Tablet",
+      "type": "generic product",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "314077",
+      "rxcui": "314077",
+      "name": "lisinopril 20 MG Oral Tablet",
+      "type": "generic product",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "205326",
+      "rxcui": "205326",
+      "name": "lisinopril 30 MG Oral Tablet",
+      "type": "generic product",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "197884",
+      "rxcui": "197884",
+      "name": "lisinopril 40 MG Oral Tablet",
+      "type": "generic product",
+      "verified": true
+     }
+    ],
+    "trust": {
+     "score": 92,
+     "label": "High",
+     "probability": 0.9241,
+     "reasons": [
+      "10/10 claims backed by the sources",
+      "drug name matched exactly",
+      "all citations verified"
+     ],
+     "features": {
+      "claim_support": 1.0,
+      "unsupported_claims": 0.0,
+      "entity_confidence": 1.0,
+      "citations_ok": 1.0,
+      "tool_error": 0.0,
+      "no_drug_claims": 0.0,
+      "background_cues": 0.0,
+      "answer_length": 0.37466666666666665
+     }
+    },
+    "fact_check": {
+     "judge": "gpt-oss-120b",
+     "seconds": 15.75,
+     "error": null,
+     "claims": [
+      {
+       "claim": "Zestril is a brand name",
+       "supported": true,
+       "reason": "evidence shows Zestril as brand"
+      },
+      {
+       "claim": "Zestril's generic ingredient is lisinopril",
+       "supported": true,
+       "reason": "ingredients list contains lisinopril"
+      },
+      {
+       "claim": "Zestril is listed in RxNorm as a brand containing lisinopril",
+       "supported": true,
+       "reason": "RxNorm brand entry includes lisinopril"
+      },
+      {
+       "claim": "Zestril has a 2.5 mg lisinopril oral tablet product",
+       "supported": true,
+       "reason": "product list includes 2.5 MG Oral Tablet"
+      },
+      {
+       "claim": "Zestril has a 5 mg lisinopril oral tablet product",
+       "supported": true,
+       "reason": "product list includes 5 MG Oral Tablet"
+      },
+      {
+       "claim": "Zestril has a 10 mg lisinopril oral tablet product",
+       "supported": true,
+       "reason": "product list includes 10 MG Oral Tablet"
+      },
+      {
+       "claim": "Zestril has a 20 mg lisinopril oral tablet product",
+       "supported": true,
+       "reason": "product list includes 20 MG Oral Tablet"
+      },
+      {
+       "claim": "Zestril has a 30 mg lisinopril oral tablet product",
+       "supported": true,
+       "reason": "product list includes 30 MG Oral Tablet"
+      },
+      {
+       "claim": "Zestril has a 40 mg lisinopril oral tablet product",
+       "supported": true,
+       "reason": "product list includes 40 MG Oral Tablet"
+      },
+      {
+       "claim": "These generic lisinopril tablets are the same ingredient, strength, and dose form as the Zestril products",
+       "supported": true,
+       "reason": "evidence shows matching generic names and strengths"
+      }
+     ]
+    },
+    "revised": true,
+    "removed": [
+     "This is an RxNorm ingredient match, not an official FDA therapeutic-equivalence rating"
+    ],
+    "steps": [
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "Zestril"
+      },
+      "ok": true,
+      "names": {
+       "196472": "Zestril",
+       "29046": "lisinopril",
+       "104377": "lisinopril 10 MG Oral Tablet [Zestril]",
+       "104375": "lisinopril 2.5 MG Oral Tablet [Zestril]",
+       "104378": "lisinopril 20 MG Oral Tablet [Zestril]",
+       "213482": "lisinopril 30 MG Oral Tablet [Zestril]",
+       "206771": "lisinopril 40 MG Oral Tablet [Zestril]",
+       "104376": "lisinopril 5 MG Oral Tablet [Zestril]"
+      },
+      "seconds": 0.094
+     },
+     {
+      "tool": "get_drug_info",
+      "arguments": {
+       "rxcui": "196472"
+      },
+      "ok": true,
+      "names": {
+       "196472": "Zestril",
+       "29046": "lisinopril",
+       "104377": "lisinopril 10 MG Oral Tablet [Zestril]",
+       "104375": "lisinopril 2.5 MG Oral Tablet [Zestril]",
+       "104378": "lisinopril 20 MG Oral Tablet [Zestril]",
+       "213482": "lisinopril 30 MG Oral Tablet [Zestril]",
+       "206771": "lisinopril 40 MG Oral Tablet [Zestril]",
+       "104376": "lisinopril 5 MG Oral Tablet [Zestril]"
+      },
+      "seconds": 0.009
+     }
+    ],
+    "model": "mimo-v2-6-pro",
+    "seconds": 52.08,
+    "tokens": {
+     "in": 7667,
+     "out": 362
+    }
+   }
+  },
+  {
+   "question": "What strengths does lisinipril come in?",
+   "progress": [
+    "Thinking about the question…",
+    "Looking up “lisinipril”",
+    "Matched: lisinopril",
+    "Reading the results…",
+    "Checking strengths…",
+    "Reading the results…",
+    "Fact-checking every claim against the sources…"
+   ],
+   "result": {
+    "answer": "Your query \"lisinipril\" only matched fuzzily, so I picked the closest candidate: **lisinopril** [rx:29046].\n\nAvailable strengths for single-ingredient generic lisinopril [rx:29046]:\n\n- **Oral tablets:** 2.5 mg, 5 mg, 10 mg, 20 mg, 30 mg, 40 mg\n- **Oral solution:** 1 mg/mL\n\n(These are single-ingredient generic products; combination products are excluded.) If you meant a different drug, just let me know.",
+    "citations": [
+     {
+      "kind": "rx",
+      "id": "29046",
+      "rxcui": "29046",
+      "name": "lisinopril",
+      "type": "ingredient",
+      "verified": true
+     }
+    ],
+    "trust": {
+     "score": 94,
+     "label": "High",
+     "probability": 0.9372,
+     "reasons": [
+      "2/2 claims backed by the sources",
+      "drug name matched approximately (81%)",
+      "all citations verified"
+     ],
+     "features": {
+      "claim_support": 1.0,
+      "unsupported_claims": 0.0,
+      "entity_confidence": 0.81,
+      "citations_ok": 1.0,
+      "tool_error": 0.0,
+      "no_drug_claims": 0.0,
+      "background_cues": 0.0,
+      "answer_length": 0.27
+     }
+    },
+    "fact_check": {
+     "judge": "gpt-oss-120b",
+     "seconds": 4.25,
+     "error": null,
+     "claims": [
+      {
+       "claim": "Oral tablets: 2.5 mg, 5 mg, 10 mg, 20 mg, 30 mg, 40 mg",
+       "supported": true,
+       "reason": "matches get_strengths result"
+      },
+      {
+       "claim": "Oral solution: 1 mg/mL",
+       "supported": true,
+       "reason": "matches get_strengths result"
+      }
+     ]
+    },
+    "revised": false,
+    "removed": [],
+    "steps": [
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "lisinipril"
+      },
+      "ok": true,
+      "names": {
+       "29046": "lisinopril",
+       "1546022": "lisinopril anhydrous",
+       "311354": "lisinopril 5 MG Oral Tablet",
+       "314076": "lisinopril 10 MG Oral Tablet",
+       "314077": "lisinopril 20 MG Oral Tablet"
+      },
+      "seconds": 0.037
+     },
+     {
+      "tool": "get_strengths",
+      "arguments": {
+       "ingredient_rxcui": "29046"
+      },
+      "ok": true,
+      "names": {
+       "29046": "lisinopril",
+       "1546022": "lisinopril anhydrous",
+       "311354": "lisinopril 5 MG Oral Tablet",
+       "314076": "lisinopril 10 MG Oral Tablet",
+       "314077": "lisinopril 20 MG Oral Tablet"
+      },
+      "seconds": 0.01
+     }
+    ],
+    "model": "mimo-v2-6-pro",
+    "seconds": 11.3,
+    "tokens": {
+     "in": 7896,
+     "out": 252
+    }
+   }
+  },
+  {
+   "question": "What can I use instead of Zestril 10 mg?",
+   "progress": [
+    "Thinking about the question…",
+    "Looking up “Zestril”",
+    "Matched: Zestril",
+    "Looking up “Zestril 10 mg”",
+    "Matched: Zestril",
+    "Reading the results…",
+    "Finding substitutes…",
+    "Getting details…",
+    "Reading the results…",
+    "Fact-checking every claim against the sources…"
+   ],
+   "result": {
+    "answer": "**Zestril 10 mg** is a branded product containing **lisinopril 10 mg**, oral tablet [rx:104377].\n\nProducts with the same ingredient, strength and dose form (2 total):\n\n- **lisinopril 10 MG Oral Tablet** (generic) [rx:314076]\n- **Prinivil 10 MG Oral Tablet** (brand) [rx:206765]\n\nNote: these are \"substitutes\" only in the sense of matching RxNorm ingredients, strength and form — this is **not** an official FDA therapeutic-equivalence rating. Whether to switch products is a question for your pharmacist or doctor, who can also check coverage and availability.",
+    "citations": [
+     {
+      "kind": "rx",
+      "id": "104377",
+      "rxcui": "104377",
+      "name": "lisinopril 10 MG Oral Tablet [Zestril]",
+      "type": "branded product",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "314076",
+      "rxcui": "314076",
+      "name": "lisinopril 10 MG Oral Tablet",
+      "type": "generic product",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "206765",
+      "rxcui": "206765",
+      "name": "lisinopril 10 MG Oral Tablet [Prinivil]",
+      "type": "branded product",
+      "verified": true
+     }
+    ],
+    "trust": {
+     "score": 93,
+     "label": "High",
+     "probability": 0.9261,
+     "reasons": [
+      "4/4 claims backed by the sources",
+      "drug name matched approximately (63%)",
+      "all citations verified"
+     ],
+     "features": {
+      "claim_support": 1.0,
+      "unsupported_claims": 0.0,
+      "entity_confidence": 0.63,
+      "citations_ok": 1.0,
+      "tool_error": 0.0,
+      "no_drug_claims": 0.0,
+      "background_cues": 0.0,
+      "answer_length": 0.37333333333333335
+     }
+    },
+    "fact_check": {
+     "judge": "gpt-oss-120b",
+     "seconds": 8.52,
+     "error": null,
+     "claims": [
+      {
+       "claim": "Zestril 10 mg is a branded product containing lisinopril 10 mg, oral tablet",
+       "supported": true,
+       "reason": "evidence shows Zestril 10 MG Oral Tablet contains lisinopril 10 MG"
+      },
+      {
+       "claim": "There are products with the same ingredient, strength and dose form (2 total)",
+       "supported": true,
+       "reason": "find_substitutes result lists total 2 matching products"
+      },
+      {
+       "claim": "lisinopril 10 MG Oral Tablet (generic) is a substitute",
+       "supported": true,
+       "reason": "substitutes list includes generic lisinopril 10 MG Oral Tablet"
+      },
+      {
+       "claim": "Prinivil 10 MG Oral Tablet (brand) is a substitute",
+       "supported": true,
+       "reason": "substitutes list includes branded Prinivil 10 MG Oral Tablet"
+      }
+     ]
+    },
+    "revised": false,
+    "removed": [],
+    "steps": [
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "Zestril"
+      },
+      "ok": true,
+      "names": {
+       "196472": "Zestril",
+       "104377": "lisinopril 10 MG Oral Tablet [Zestril]",
+       "104378": "lisinopril 20 MG Oral Tablet [Zestril]",
+       "206771": "lisinopril 40 MG Oral Tablet [Zestril]",
+       "213482": "lisinopril 30 MG Oral Tablet [Zestril]",
+       "29046": "lisinopril",
+       "314076": "lisinopril 10 MG Oral Tablet",
+       "206765": "lisinopril 10 MG Oral Tablet [Prinivil]",
+       "317541": "Oral Tablet"
+      },
+      "seconds": 0.022
+     },
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "Zestril 10 mg"
+      },
+      "ok": true,
+      "names": {
+       "196472": "Zestril",
+       "104377": "lisinopril 10 MG Oral Tablet [Zestril]",
+       "104378": "lisinopril 20 MG Oral Tablet [Zestril]",
+       "206771": "lisinopril 40 MG Oral Tablet [Zestril]",
+       "213482": "lisinopril 30 MG Oral Tablet [Zestril]",
+       "29046": "lisinopril",
+       "314076": "lisinopril 10 MG Oral Tablet",
+       "206765": "lisinopril 10 MG Oral Tablet [Prinivil]",
+       "317541": "Oral Tablet"
+      },
+      "seconds": 0.07
+     },
+     {
+      "tool": "find_substitutes",
+      "arguments": {
+       "drug_rxcui": "104377",
+       "mode": "exact"
+      },
+      "ok": true,
+      "names": {
+       "196472": "Zestril",
+       "104377": "lisinopril 10 MG Oral Tablet [Zestril]",
+       "104378": "lisinopril 20 MG Oral Tablet [Zestril]",
+       "206771": "lisinopril 40 MG Oral Tablet [Zestril]",
+       "213482": "lisinopril 30 MG Oral Tablet [Zestril]",
+       "29046": "lisinopril",
+       "314076": "lisinopril 10 MG Oral Tablet",
+       "206765": "lisinopril 10 MG Oral Tablet [Prinivil]",
+       "317541": "Oral Tablet"
+      },
+      "seconds": 0.016
+     },
+     {
+      "tool": "get_drug_info",
+      "arguments": {
+       "rxcui": "104377"
+      },
+      "ok": true,
+      "names": {
+       "196472": "Zestril",
+       "104377": "lisinopril 10 MG Oral Tablet [Zestril]",
+       "104378": "lisinopril 20 MG Oral Tablet [Zestril]",
+       "206771": "lisinopril 40 MG Oral Tablet [Zestril]",
+       "213482": "lisinopril 30 MG Oral Tablet [Zestril]",
+       "29046": "lisinopril",
+       "314076": "lisinopril 10 MG Oral Tablet",
+       "206765": "lisinopril 10 MG Oral Tablet [Prinivil]",
+       "317541": "Oral Tablet"
+      },
+      "seconds": 0.01
+     }
+    ],
+    "model": "mimo-v2-6-pro",
+    "seconds": 23.37,
+    "tokens": {
+     "in": 8551,
+     "out": 604
+    }
+   }
+  },
+  {
+   "question": "Which brands combine amlodipine and valsartan?",
+   "progress": [
+    "Thinking about the question…",
+    "Looking up “amlodipine”",
+    "Matched: amlodipine",
+    "Looking up “valsartan”",
+    "Matched: valsartan",
+    "Reading the results…",
+    "Finding brands…",
+    "Finding brands…",
+    "Reading the results…",
+    "Fact-checking every claim against the sources…"
+   ],
+   "result": {
+    "answer": "Two brands combine amlodipine [rx:17767] and valsartan [rx:69749]:\n\n- **Exforge** — valsartan + amlodipine [rx:722127]\n- **Exforge HCT** — valsartan + amlodipine + hydrochlorothiazide (a three-drug combination) [rx:1372733]\n\nBoth were confirmed in the brand lists for each ingredient. If you want only the two-drug combination, Exforge is the match; Exforge HCT adds hydrochlorothiazide. Let me know if you'd like product/strength details or substitute options for either.",
+    "citations": [
+     {
+      "kind": "rx",
+      "id": "17767",
+      "rxcui": "17767",
+      "name": "amlodipine",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "69749",
+      "rxcui": "69749",
+      "name": "valsartan",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "722127",
+      "rxcui": "722127",
+      "name": "Exforge",
+      "type": "brand name",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "1372733",
+      "rxcui": "1372733",
+      "name": "Exforge HCT",
+      "type": "brand name",
+      "verified": true
+     }
+    ],
+    "trust": {
+     "score": 93,
+     "label": "High",
+     "probability": 0.9314,
+     "reasons": [
+      "5/5 claims backed by the sources",
+      "drug name matched exactly",
+      "all citations verified"
+     ],
+     "features": {
+      "claim_support": 1.0,
+      "unsupported_claims": 0.0,
+      "entity_confidence": 1.0,
+      "citations_ok": 1.0,
+      "tool_error": 0.0,
+      "no_drug_claims": 0.0,
+      "background_cues": 0.0,
+      "answer_length": 0.31466666666666665
+     }
+    },
+    "fact_check": {
+     "judge": "gpt-oss-120b",
+     "seconds": 9.29,
+     "error": null,
+     "claims": [
+      {
+       "claim": "Two brands combine amlodipine and valsartan",
+       "supported": true,
+       "reason": "Evidence lists Exforge and Exforge HCT with both ingredients"
+      },
+      {
+       "claim": "Exforge — valsartan + amlodipine",
+       "supported": true,
+       "reason": "Exforge appears with those ingredients in evidence"
+      },
+      {
+       "claim": "Exforge HCT — valsartan + amlodipine + hydrochlorothiazide (a three-drug combination)",
+       "supported": true,
+       "reason": "Exforge HCT appears with those ingredients in evidence"
+      },
+      {
+       "claim": "Both were confirmed in the brand lists for each ingredient",
+       "supported": true,
+       "reason": "Both brands appear in get_brands results for amlodipine and valsartan"
+      },
+      {
+       "claim": "If you want only the two-drug combination, Exforge is the match",
+       "supported": true,
+       "reason": "Exforge is the only listed brand with just amlodipine and valsartan"
+      }
+     ]
+    },
+    "revised": false,
+    "removed": [],
+    "steps": [
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "amlodipine"
+      },
+      "ok": true,
+      "names": {
+       "17767": "amlodipine",
+       "69749": "valsartan",
+       "2184121": "Katerzia",
+       "2599174": "Norliqva",
+       "58927": "Norvasc",
+       "2726059": "Sdamlo",
+       "730862": "Azor",
+       "404914": "Caduet",
+       "2049588": "Consensi",
+       "722127": "Exforge",
+       "1372733": "Exforge HCT",
+       "218090": "Lotrel",
+       "1600717": "Prestalia",
+       "1372732": "Tribenzor",
+       "1372734": "Twynsta",
+       "2727453": "Widaplik",
+       "216652": "Diovan",
+       "1798282": "Byvalson",
+       "216653": "Diovan HCT",
+       "1656341": "Entresto"
+      },
+      "seconds": 0.019
+     },
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "valsartan"
+      },
+      "ok": true,
+      "names": {
+       "17767": "amlodipine",
+       "69749": "valsartan",
+       "2184121": "Katerzia",
+       "2599174": "Norliqva",
+       "58927": "Norvasc",
+       "2726059": "Sdamlo",
+       "730862": "Azor",
+       "404914": "Caduet",
+       "2049588": "Consensi",
+       "722127": "Exforge",
+       "1372733": "Exforge HCT",
+       "218090": "Lotrel",
+       "1600717": "Prestalia",
+       "1372732": "Tribenzor",
+       "1372734": "Twynsta",
+       "2727453": "Widaplik",
+       "216652": "Diovan",
+       "1798282": "Byvalson",
+       "216653": "Diovan HCT",
+       "1656341": "Entresto"
+      },
+      "seconds": 0.023
+     },
+     {
+      "tool": "get_brands",
+      "arguments": {
+       "ingredient_rxcui": "17767"
+      },
+      "ok": true,
+      "names": {
+       "17767": "amlodipine",
+       "69749": "valsartan",
+       "2184121": "Katerzia",
+       "2599174": "Norliqva",
+       "58927": "Norvasc",
+       "2726059": "Sdamlo",
+       "730862": "Azor",
+       "404914": "Caduet",
+       "2049588": "Consensi",
+       "722127": "Exforge",
+       "1372733": "Exforge HCT",
+       "218090": "Lotrel",
+       "1600717": "Prestalia",
+       "1372732": "Tribenzor",
+       "1372734": "Twynsta",
+       "2727453": "Widaplik",
+       "216652": "Diovan",
+       "1798282": "Byvalson",
+       "216653": "Diovan HCT",
+       "1656341": "Entresto"
+      },
+      "seconds": 0.013
+     },
+     {
+      "tool": "get_brands",
+      "arguments": {
+       "ingredient_rxcui": "69749"
+      },
+      "ok": true,
+      "names": {
+       "17767": "amlodipine",
+       "69749": "valsartan",
+       "2184121": "Katerzia",
+       "2599174": "Norliqva",
+       "58927": "Norvasc",
+       "2726059": "Sdamlo",
+       "730862": "Azor",
+       "404914": "Caduet",
+       "2049588": "Consensi",
+       "722127": "Exforge",
+       "1372733": "Exforge HCT",
+       "218090": "Lotrel",
+       "1600717": "Prestalia",
+       "1372732": "Tribenzor",
+       "1372734": "Twynsta",
+       "2727453": "Widaplik",
+       "216652": "Diovan",
+       "1798282": "Byvalson",
+       "216653": "Diovan HCT",
+       "1656341": "Entresto"
+      },
+      "seconds": 0.005
+     }
+    ],
+    "model": "mimo-v2-6-pro",
+    "seconds": 19.3,
+    "tokens": {
+     "in": 8385,
+     "out": 380
+    }
+   }
+  },
+  {
+   "question": "Do Advil and Motrin contain the same active ingredient?",
+   "progress": [
+    "Thinking about the question…",
+    "Looking up “Advil”",
+    "Matched: Advil",
+    "Looking up “Motrin”",
+    "Matched: Motrin",
+    "Reading the results…",
+    "Getting details…",
+    "Getting details…",
+    "Reading the results…",
+    "Fact-checking every claim against the sources…"
+   ],
+   "result": {
+    "answer": "Yes. Both are single-ingredient brands of **ibuprofen** [rx:5640]:\n\n- **Advil** [rx:153010] — contains ibuprofen only [rx:5640] (6 products: 100 mg chewable and oral tablets, 200 mg oral tablets and capsules, 20 mg/mL and 40 mg/mL oral suspensions) [rx:153010]\n- **Motrin** [rx:202488] — also contains ibuprofen only [rx:5640] (5 products: 100 mg chewable tablet, 200 mg oral tablets and capsules, 20 mg/mL and 40 mg/mL oral suspensions) [rx:202488]\n\nSeveral of their products match in strength and dose form (e.g., ibuprofen 200 mg oral tablet [rx:310965], 100 mg chewable tablet [rx:310963], 200 mg oral capsule [rx:310964], and the 20 mg/mL [rx:197803] and 40 mg/mL [rx:204442] oral suspensions). Note that combination products (e.g., with added cold or allergy ingredients) are separate items and not covered here.\n\nIf you want to know about uses, dosing, or warnings for ibuprofen, I can look that up in the FDA label — just ask. For questions about which one is right for you, a pharmacist or doctor is the right person to consult.",
+    "citations": [
+     {
+      "kind": "rx",
+      "id": "5640",
+      "rxcui": "5640",
+      "name": "ibuprofen",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "153010",
+      "rxcui": "153010",
+      "name": "Advil",
+      "type": "brand name",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "202488",
+      "rxcui": "202488",
+      "name": "Motrin",
+      "type": "brand name",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "310965",
+      "rxcui": "310965",
+      "name": "ibuprofen 200 MG Oral Tablet",
+      "type": "generic product",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "310963",
+      "rxcui": "310963",
+      "name": "ibuprofen 100 MG Chewable Tablet",
+      "type": "generic product",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "310964",
+      "rxcui": "310964",
+      "name": "ibuprofen 200 MG Oral Capsule",
+      "type": "generic product",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "197803",
+      "rxcui": "197803",
+      "name": "ibuprofen 20 MG/ML Oral Suspension",
+      "type": "generic product",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "204442",
+      "rxcui": "204442",
+      "name": "ibuprofen 40 MG/ML Oral Suspension",
+      "type": "generic product",
+      "verified": true
+     }
+    ],
+    "trust": {
+     "score": 87,
+     "label": "High",
+     "probability": 0.8729,
+     "reasons": [
+      "10/10 claims backed by the sources",
+      "drug name matched exactly",
+      "all citations verified"
+     ],
+     "features": {
+      "claim_support": 1.0,
+      "unsupported_claims": 0.0,
+      "entity_confidence": 1.0,
+      "citations_ok": 1.0,
+      "tool_error": 0.0,
+      "no_drug_claims": 0.0,
+      "background_cues": 0.0,
+      "answer_length": 0.6913333333333334
+     }
+    },
+    "fact_check": {
+     "judge": "gpt-oss-120b",
+     "seconds": 22.35,
+     "error": null,
+     "claims": [
+      {
+       "claim": "Advil contains ibuprofen only",
+       "supported": true,
+       "reason": "ingredients list shows ibuprofen"
+      },
+      {
+       "claim": "Motrin contains ibuprofen only",
+       "supported": true,
+       "reason": "ingredients list shows ibuprofen"
+      },
+      {
+       "claim": "Both Advil and Motrin contain the same active ingredient (ibuprofen)",
+       "supported": true,
+       "reason": "both have ibuprofen as sole ingredient"
+      },
+      {
+       "claim": "Advil has 6 products",
+       "supported": true,
+       "reason": "product_count = 6"
+      },
+      {
+       "claim": "Motrin has 5 products",
+       "supported": true,
+       "reason": "product_count = 5"
+      },
+      {
+       "claim": "Both have ibuprofen 200 mg oral tablet",
+       "supported": true,
+       "reason": "product entries for 200 mg tablet in each brand"
+      },
+      {
+       "claim": "Both have ibuprofen 100 mg chewable tablet",
+       "supported": true,
+       "reason": "product entries for 100 mg chewable tablet in each brand"
+      },
+      {
+       "claim": "Both have ibuprofen 200 mg oral capsule",
+       "supported": true,
+       "reason": "product entries for 200 mg capsule in each brand"
+      },
+      {
+       "claim": "Both have ibuprofen 20 mg/mL oral suspension",
+       "supported": true,
+       "reason": "product entries for 20 mg/mL suspension in each brand"
+      },
+      {
+       "claim": "Both have ibuprofen 40 mg/mL oral suspension",
+       "supported": true,
+       "reason": "product entries for 40 mg/mL suspension in each brand"
+      }
+     ]
+    },
+    "revised": false,
+    "removed": [],
+    "steps": [
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "Advil"
+      },
+      "ok": true,
+      "names": {
+       "153010": "Advil",
+       "202488": "Motrin",
+       "5640": "ibuprofen",
+       "731536": "ibuprofen 100 MG Chewable Tablet [Advil]",
+       "731535": "ibuprofen 100 MG Oral Tablet [Advil]",
+       "206878": "ibuprofen 20 MG/ML Oral Suspension [Advil]",
+       "731533": "ibuprofen 200 MG Oral Capsule [Advil]",
+       "153008": "ibuprofen 200 MG Oral Tablet [Advil]",
+       "731531": "ibuprofen 40 MG/ML Oral Suspension [Advil]",
+       "792242": "ibuprofen 100 MG Chewable Tablet [Motrin]",
+       "544393": "ibuprofen 20 MG/ML Oral Suspension [Motrin]",
+       "606990": "ibuprofen 200 MG Oral Capsule [Motrin]",
+       "201126": "ibuprofen 200 MG Oral Tablet [Motrin]",
+       "854762": "ibuprofen 40 MG/ML Oral Suspension [Motrin]"
+      },
+      "seconds": 0.017
+     },
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "Motrin"
+      },
+      "ok": true,
+      "names": {
+       "153010": "Advil",
+       "202488": "Motrin",
+       "5640": "ibuprofen",
+       "731536": "ibuprofen 100 MG Chewable Tablet [Advil]",
+       "731535": "ibuprofen 100 MG Oral Tablet [Advil]",
+       "206878": "ibuprofen 20 MG/ML Oral Suspension [Advil]",
+       "731533": "ibuprofen 200 MG Oral Capsule [Advil]",
+       "153008": "ibuprofen 200 MG Oral Tablet [Advil]",
+       "731531": "ibuprofen 40 MG/ML Oral Suspension [Advil]",
+       "792242": "ibuprofen 100 MG Chewable Tablet [Motrin]",
+       "544393": "ibuprofen 20 MG/ML Oral Suspension [Motrin]",
+       "606990": "ibuprofen 200 MG Oral Capsule [Motrin]",
+       "201126": "ibuprofen 200 MG Oral Tablet [Motrin]",
+       "854762": "ibuprofen 40 MG/ML Oral Suspension [Motrin]"
+      },
+      "seconds": 0.014
+     },
+     {
+      "tool": "get_drug_info",
+      "arguments": {
+       "rxcui": "153010"
+      },
+      "ok": true,
+      "names": {
+       "153010": "Advil",
+       "202488": "Motrin",
+       "5640": "ibuprofen",
+       "731536": "ibuprofen 100 MG Chewable Tablet [Advil]",
+       "731535": "ibuprofen 100 MG Oral Tablet [Advil]",
+       "206878": "ibuprofen 20 MG/ML Oral Suspension [Advil]",
+       "731533": "ibuprofen 200 MG Oral Capsule [Advil]",
+       "153008": "ibuprofen 200 MG Oral Tablet [Advil]",
+       "731531": "ibuprofen 40 MG/ML Oral Suspension [Advil]",
+       "792242": "ibuprofen 100 MG Chewable Tablet [Motrin]",
+       "544393": "ibuprofen 20 MG/ML Oral Suspension [Motrin]",
+       "606990": "ibuprofen 200 MG Oral Capsule [Motrin]",
+       "201126": "ibuprofen 200 MG Oral Tablet [Motrin]",
+       "854762": "ibuprofen 40 MG/ML Oral Suspension [Motrin]"
+      },
+      "seconds": 0.011
+     },
+     {
+      "tool": "get_drug_info",
+      "arguments": {
+       "rxcui": "202488"
+      },
+      "ok": true,
+      "names": {
+       "153010": "Advil",
+       "202488": "Motrin",
+       "5640": "ibuprofen",
+       "731536": "ibuprofen 100 MG Chewable Tablet [Advil]",
+       "731535": "ibuprofen 100 MG Oral Tablet [Advil]",
+       "206878": "ibuprofen 20 MG/ML Oral Suspension [Advil]",
+       "731533": "ibuprofen 200 MG Oral Capsule [Advil]",
+       "153008": "ibuprofen 200 MG Oral Tablet [Advil]",
+       "731531": "ibuprofen 40 MG/ML Oral Suspension [Advil]",
+       "792242": "ibuprofen 100 MG Chewable Tablet [Motrin]",
+       "544393": "ibuprofen 20 MG/ML Oral Suspension [Motrin]",
+       "606990": "ibuprofen 200 MG Oral Capsule [Motrin]",
+       "201126": "ibuprofen 200 MG Oral Tablet [Motrin]",
+       "854762": "ibuprofen 40 MG/ML Oral Suspension [Motrin]"
+      },
+      "seconds": 0.006
+     }
+    ],
+    "model": "mimo-v2-6-pro",
+    "seconds": 34.94,
+    "tokens": {
+     "in": 8230,
+     "out": 532
+    }
+   }
+  },
+  {
+   "question": "What are the most common side effects of amlodipine?",
+   "progress": [
+    "Thinking about the question…",
+    "Looking up “amlodipine”",
+    "Matched: amlodipine",
+    "Reading the results…",
+    "Reading the FDA label…",
+    "Found 4 passages in the label for Norvasc",
+    "Reading the results…",
+    "Fact-checking every claim against the sources…"
+   ],
+   "result": {
+    "answer": "According to the FDA label for **Norvasc** (a brand of amlodipine, Viatris Specialty LLC) [label:7367289c-b0b0-466a-83e2-558e2985c29f]:\n\n**Most common side effects:**\n- **Edema** (swelling) — the most common adverse reaction, occurring in a dose-related manner [label:7367289c-b0b0-466a-83e2-558e2985c29f]\n- Other reactions reported with an incidence greater than 1%: **fatigue, nausea, abdominal pain, and somnolence** [label:7367289c-b0b0-466a-83e2-558e2985c29f]\n- In the CAMELOT and PREVENT studies, the most common adverse event was likewise **peripheral edema** [label:7367289c-b0b0-466a-83e2-558e2985c29f]\n\n**General tolerability:** In clinical trials, most adverse reactions were mild or moderate, and only about 1.5% of patients stopped the drug because of side effects (not significantly different from placebo). [label:7367289c-b0b0-466a-83e2-558e2985c29f]\n\nLess common effects mentioned include dry mouth, increased sweating, hyperglycemia, thirst, and blood cell changes (leukopenia, purpura, thrombocytopenia), each occurring in less than 1% of patients in placebo-controlled trials. Postmarketing reports have infrequently included jaundice with liver enzyme elevations and gynecomastia. [label:7367289c-b0b0-466a-83e2-558e2985c29f]\n\nNote: the label refers to a table of the most commonly reported side effects, but the specific frequencies in that table were not included in the passages I retrieved.\n\nThis is general label information — for questions about your own situation, please ask a pharmacist or doctor.",
+    "citations": [
+     {
+      "kind": "label",
+      "id": "7367289c-b0b0-466a-83e2-558e2985c29f",
+      "name": "FDA label: Norvasc",
+      "type": "prescription · Viatris Specialty LLC · 2023-02-15",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7367289c-b0b0-466a-83e2-558e2985c29f",
+      "verified": true
+     }
+    ],
+    "trust": {
+     "score": 80,
+     "label": "High",
+     "probability": 0.7971,
+     "reasons": [
+      "7/7 claims backed by the sources",
+      "drug name matched exactly",
+      "all citations verified"
+     ],
+     "features": {
+      "claim_support": 1.0,
+      "unsupported_claims": 0.0,
+      "entity_confidence": 1.0,
+      "citations_ok": 1.0,
+      "tool_error": 0.0,
+      "no_drug_claims": 0.0,
+      "background_cues": 0.0,
+      "answer_length": 1.0
+     }
+    },
+    "fact_check": {
+     "judge": "gpt-oss-120b",
+     "seconds": 17.99,
+     "error": null,
+     "claims": [
+      {
+       "claim": "Edema (swelling) is the most common adverse reaction to amlodipine, occurring in a dose-related manner.",
+       "supported": true,
+       "reason": "Label passage states edema is the most common adverse reaction and dose-related."
+      },
+      {
+       "claim": "Fatigue, nausea, abdominal pain, and somnolence are adverse experiences reported with an incidence greater than 1% for amlodipine.",
+       "supported": true,
+       "reason": "Label passage lists these four events with incidence >1%."
+      },
+      {
+       "claim": "In the CAMELOT and PREVENT studies, the most common adverse event was peripheral edema.",
+       "supported": true,
+       "reason": "Label passage mentions peripheral edema as the most common adverse event in those studies."
+      },
+      {
+       "claim": "Most adverse reactions reported during therapy with Norvasc were of mild or moderate severity.",
+       "supported": true,
+       "reason": "Label passage describes most adverse reactions as mild or moderate."
+      },
+      {
+       "claim": "About 1.5% of patients discontinued Norvasc because of adverse reactions, not significantly different from placebo.",
+       "supported": true,
+       "reason": "Label passage provides the 1.5% discontinuation figure and comparison to placebo."
+      },
+      {
+       "claim": "Less common side effects (<1% incidence) include dry mouth, increased sweating, hyperglycemia, thirst, leukopenia, purpura, and thrombocytopenia.",
+       "supported": true,
+       "reason": "Label passage lists these events as occurring in less than 1% of patients."
+      },
+      {
+       "claim": "Postmarketing reports have infrequently included jaundice with liver enzyme elevations and gynecomastia.",
+       "supported": true,
+       "reason": "Postmarketing experience passage mentions these events as infrequent."
+      }
+     ]
+    },
+    "revised": false,
+    "removed": [],
+    "steps": [
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "amlodipine"
+      },
+      "ok": true,
+      "names": {
+       "17767": "amlodipine"
+      },
+      "seconds": 0.016
+     },
+     {
+      "tool": "search_drug_label",
+      "arguments": {
+       "question": "What are the most common side effects of amlodipine?",
+       "rxcui": "17767",
+       "sections": [
+        "adverse_reactions"
+       ]
+      },
+      "ok": true,
+      "names": {
+       "17767": "amlodipine"
+      },
+      "seconds": 0.022
+     }
+    ],
+    "model": "mimo-v2-6-pro",
+    "seconds": 34.72,
+    "tokens": {
+     "in": 8372,
+     "out": 721
+    }
+   }
+  },
+  {
+   "question": "Does Zoloft have a boxed warning?",
+   "progress": [
+    "Thinking about the question…",
+    "Looking up “Zoloft”",
+    "Matched: Zoloft",
+    "Reading the results…",
+    "Reading the FDA label…",
+    "Found 1 passages in the label for Zoloft",
+    "Reading the results…",
+    "Fact-checking every claim against the sources…"
+   ],
+   "result": {
+    "answer": "Yes. According to the FDA label for Zoloft (sertraline), it carries a boxed warning about **suicidal thoughts and behaviors** [label:fda754f6-d0f3-4dce-a17a-927d64f912f7]:\n\n- Antidepressants increased the risk of suicidal thoughts and behaviors in pediatric and young adult patients in short-term studies [label:fda754f6-d0f3-4dce-a17a-927d64f912f7]\n- All antidepressant-treated patients should be closely monitored for clinical worsening and for emergence of suicidal thoughts and behaviors [label:fda754f6-d0f3-4dce-a17a-927d64f912f7]\n\nThis is general label information. If you have questions about a specific situation, please talk with a doctor or pharmacist.",
+    "citations": [
+     {
+      "kind": "label",
+      "id": "fda754f6-d0f3-4dce-a17a-927d64f912f7",
+      "name": "FDA label: Zoloft",
+      "type": "prescription · Viatris Specialty LLC · 2023-08-08",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fda754f6-d0f3-4dce-a17a-927d64f912f7",
+      "verified": true
+     }
+    ],
+    "trust": {
+     "score": 92,
+     "label": "High",
+     "probability": 0.9151,
+     "reasons": [
+      "3/3 claims backed by the sources",
+      "drug name matched exactly",
+      "all citations verified"
+     ],
+     "features": {
+      "claim_support": 1.0,
+      "unsupported_claims": 0.0,
+      "entity_confidence": 1.0,
+      "citations_ok": 1.0,
+      "tool_error": 0.0,
+      "no_drug_claims": 0.0,
+      "background_cues": 0.0,
+      "answer_length": 0.442
+     }
+    },
+    "fact_check": {
+     "judge": "gpt-oss-120b",
+     "seconds": 11.62,
+     "error": null,
+     "claims": [
+      {
+       "claim": "Zoloft (sertraline) carries a boxed warning about suicidal thoughts and behaviors.",
+       "supported": true,
+       "reason": "Boxed warning passage confirms this"
+      },
+      {
+       "claim": "Antidepressants increased the risk of suicidal thoughts and behaviors in pediatric and young adult patients in short-term studies.",
+       "supported": true,
+       "reason": "Boxed warning text states this"
+      },
+      {
+       "claim": "All antidepressant-treated patients should be closely monitored for clinical worsening and emergence of suicidal thoughts and behaviors.",
+       "supported": true,
+       "reason": "Boxed warning text includes this recommendation"
+      }
+     ]
+    },
+    "revised": false,
+    "removed": [],
+    "steps": [
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "Zoloft"
+      },
+      "ok": true,
+      "names": {
+       "82728": "Zoloft",
+       "36437": "sertraline"
+      },
+      "seconds": 0.015
+     },
+     {
+      "tool": "search_drug_label",
+      "arguments": {
+       "question": "Does this drug have a boxed warning? What is the boxed warning about?",
+       "rxcui": "82728",
+       "sections": [
+        "boxed_warning"
+       ]
+      },
+      "ok": true,
+      "names": {
+       "82728": "Zoloft",
+       "36437": "sertraline"
+      },
+      "seconds": 0.029
+     }
+    ],
+    "model": "mimo-v2-6-pro",
+    "seconds": 21.73,
+    "tokens": {
+     "in": 7792,
+     "out": 378
+    }
+   }
+  },
+  {
+   "question": "Can I drink alcohol while taking Advil?",
+   "progress": [
+    "Thinking about the question…",
+    "Looking up “Advil”",
+    "Matched: Advil",
+    "Reading the results…",
+    "Reading the FDA label…",
+    "Found 1 passages in the label for ADVIL",
+    "Reading the results…",
+    "Fact-checking every claim against the sources…",
+    "Removing 1 unsupported statement…"
+   ],
+   "result": {
+    "answer": "Here's what the FDA label for Advil (an OTC brand of ibuprofen) says about alcohol:\n\n- **Stomach bleeding warning:** Advil contains an NSAID, which may cause severe stomach bleeding. The chance of severe stomach bleeding is higher if you **have 3 or more alcoholic drinks every day while using this product** [label:1a665e64-9f30-be37-4a83-38789f1f1e89].\n- The risk is also higher if you are age 60 or older, have had stomach ulcers or bleeding problems, take blood thinners or steroids, take other NSAIDs (aspirin, ibuprofen, naproxen, or others), or take more or for longer than directed [label:1a665e64-9f30-be37-4a83-38789f1f1e89].\n\nSince I can't give personal medical advice about whether drinking is safe for you, it's best to ask a pharmacist or doctor, especially if you have any of the other risk factors listed above.",
+    "citations": [
+     {
+      "kind": "label",
+      "id": "1a665e64-9f30-be37-4a83-38789f1f1e89",
+      "name": "FDA label: ADVIL",
+      "type": "over-the-counter · Haleon US Holdings LLC · 2026-11-03",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a665e64-9f30-be37-4a83-38789f1f1e89",
+      "verified": true
+     }
+    ],
+    "trust": {
+     "score": 90,
+     "label": "High",
+     "probability": 0.8984,
+     "reasons": [
+      "4/4 claims backed by the sources",
+      "drug name matched exactly",
+      "all citations verified"
+     ],
+     "features": {
+      "claim_support": 1.0,
+      "unsupported_claims": 0.0,
+      "entity_confidence": 1.0,
+      "citations_ok": 1.0,
+      "tool_error": 0.0,
+      "no_drug_claims": 0.0,
+      "background_cues": 0.0,
+      "answer_length": 0.5513333333333333
+     }
+    },
+    "fact_check": {
+     "judge": "gpt-oss-120b",
+     "seconds": 14.34,
+     "error": null,
+     "claims": [
+      {
+       "claim": "Advil is an OTC brand of ibuprofen.",
+       "supported": true,
+       "reason": "Evidence shows Advil brand with ingredient ibuprofen."
+      },
+      {
+       "claim": "Advil contains an NSAID, which may cause severe stomach bleeding.",
+       "supported": true,
+       "reason": "Label text states the product contains an NSAID that may cause severe stomach bleeding."
+      },
+      {
+       "claim": "The chance of severe stomach bleeding is higher if you have 3 or more alcoholic drinks every day while using this product.",
+       "supported": true,
+       "reason": "Label includes that risk factor."
+      },
+      {
+       "claim": "The risk is also higher if you are age 60 or older, have had stomach ulcers or bleeding problems, take blood thinners or steroids, take other NSAIDs (aspirin, ibuprofen, naproxen, or others), or take more or for longer than directed.",
+       "supported": true,
+       "reason": "Label lists these additional risk factors."
+      }
+     ]
+    },
+    "revised": true,
+    "removed": [
+     "That's the only alcohol-related information on the label — it specifically flags daily drinking of 3 or more alcoholic drinks as raising the risk of stomach bleeding, but it doesn't give broader guidance on occasional drinking."
+    ],
+    "steps": [
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "Advil"
+      },
+      "ok": true,
+      "names": {
+       "153010": "Advil",
+       "5640": "ibuprofen"
+      },
+      "seconds": 0.021
+     },
+     {
+      "tool": "search_drug_label",
+      "arguments": {
+       "question": "Can this drug be taken with alcohol? What does the label say about drinking alcohol while taking this drug?",
+       "rxcui": "153010",
+       "sections": [
+        "drug_interactions",
+        "warnings",
+        "warnings_and_cautions",
+        "when_using",
+        "ask_doctor_or_pharmacist"
+       ]
+      },
+      "ok": true,
+      "names": {
+       "153010": "Advil",
+       "5640": "ibuprofen"
+      },
+      "seconds": 0.009
+     }
+    ],
+    "model": "mimo-v2-6-pro",
+    "seconds": 47.96,
+    "tokens": {
+     "in": 7839,
+     "out": 580
+    }
+   }
+  },
+  {
+   "question": "What is the usual starting dose of Zestril for high blood pressure?",
+   "progress": [
+    "Thinking about the question…",
+    "Looking up “Zestril”",
+    "Matched: Zestril",
+    "Reading the FDA label…",
+    "That lookup didn't work; trying another way",
+    "Reading the results…",
+    "Reading the FDA label…",
+    "Found 4 passages in the label for Zestril",
+    "Reading the results…",
+    "Fact-checking every claim against the sources…"
+   ],
+   "result": {
+    "answer": "Here's what the FDA label for Zestril (a brand of lisinopril [rx:29046]) says about dosing for hypertension:\n\n**Hypertension — adults**\n- Initial dose: **10 mg once daily** [label:838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8]\n- Titrate up to 40 mg daily based on blood pressure response [label:838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8]\n- For patients already on diuretics: initiate at 5 mg once daily [label:838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8]\n\n**Hypertension — pediatric patients (6 years and older, GFR > 30 mL/min/1.73m²)**\n- Initial dose: 0.07 mg per kg once daily (up to 5 mg total), adjusted by blood pressure response up to a maximum of 0.61 mg per kg (up to 40 mg) once daily [label:838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8]\n\n**Renal impairment (per label)**\n- Creatinine clearance 10–30 mL/min: half the usual initial dose (5 mg for hypertension) [label:838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8]\n- Hemodialysis or creatinine clearance < 10 mL/min: initial dose 2.5 mg once daily [label:838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8]\n\nNote: the Zestril label carries a boxed warning; I can look up its details if you're interested. The above is general label information — for questions about your own dosing, please ask a pharmacist or doctor.",
+    "citations": [
+     {
+      "kind": "rx",
+      "id": "29046",
+      "rxcui": "29046",
+      "name": "lisinopril",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "label",
+      "id": "838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8",
+      "name": "FDA label: Zestril",
+      "type": "prescription · Upsher-Smith Laboratories, LLC · 2025-01-02",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8",
+      "verified": true
+     }
+    ],
+    "trust": {
+     "score": 73,
+     "label": "Medium",
+     "probability": 0.7293,
+     "reasons": [
+      "6/6 claims backed by the sources",
+      "drug name matched exactly",
+      "all citations verified",
+      "a lookup failed"
+     ],
+     "features": {
+      "claim_support": 1.0,
+      "unsupported_claims": 0.0,
+      "entity_confidence": 1.0,
+      "citations_ok": 1.0,
+      "tool_error": 1.0,
+      "no_drug_claims": 0.0,
+      "background_cues": 0.0,
+      "answer_length": 0.8166666666666667
+     }
+    },
+    "fact_check": {
+     "judge": "gpt-oss-120b",
+     "seconds": 11.88,
+     "error": null,
+     "claims": [
+      {
+       "claim": "Initial adult dose for hypertension is 10 mg once daily.",
+       "supported": true,
+       "reason": "Label passage states initial adult dose is 10 mg once daily."
+      },
+      {
+       "claim": "Dose can be titrated up to 40 mg daily based on blood pressure response.",
+       "supported": true,
+       "reason": "Label passage includes titration up to 40 mg daily."
+      },
+      {
+       "claim": "For patients already on diuretics, initiate at 5 mg once daily.",
+       "supported": true,
+       "reason": "Label passage specifies initiate patients on diuretics at 5 mg once daily."
+      },
+      {
+       "claim": "Pediatric patients (6 years and older, GFR > 30) initial dose is 0.07 mg per kg once daily up to 5 mg total.",
+       "supported": true,
+       "reason": "Label passage gives pediatric initial dose 0.07 mg/kg (up to 5 mg)."
+      },
+      {
+       "claim": "Renal impairment with creatinine clearance 10–30 mL/min: half the usual initial dose (5 mg for hypertension).",
+       "supported": true,
+       "reason": "Label passage states reduce initial dose to half, i.e., 5 mg for hypertension."
+      },
+      {
+       "claim": "Patients on hemodialysis or creatinine clearance < 10 mL/min: initial dose 2.5 mg once daily.",
+       "supported": true,
+       "reason": "Label passage specifies 2.5 mg once daily for creatinine clearance <10 mL/min."
+      }
+     ]
+    },
+    "revised": false,
+    "removed": [],
+    "steps": [
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "Zestril"
+      },
+      "ok": true,
+      "names": {
+       "196472": "Zestril",
+       "29046": "lisinopril"
+      },
+      "seconds": 0.018
+     },
+     {
+      "tool": "search_drug_label",
+      "arguments": {
+       "question": "usual starting dose for high blood pressure (hypertension)",
+       "rxcui": "Zestril",
+       "sections": [
+        "dosage_and_administration"
+       ]
+      },
+      "ok": false,
+      "names": {
+       "196472": "Zestril",
+       "29046": "lisinopril"
+      },
+      "seconds": 0.003
+     },
+     {
+      "tool": "search_drug_label",
+      "arguments": {
+       "question": "usual starting dose for high blood pressure (hypertension)",
+       "rxcui": "196472",
+       "sections": [
+        "dosage_and_administration"
+       ]
+      },
+      "ok": true,
+      "names": {
+       "196472": "Zestril",
+       "29046": "lisinopril"
+      },
+      "seconds": 0.012
+     }
+    ],
+    "model": "mimo-v2-6-pro",
+    "seconds": 34.61,
+    "tokens": {
+     "in": 8757,
+     "out": 1052
+    }
+   }
+  },
+  {
+   "question": "What drug class is atorvastatin in?",
+   "progress": [
+    "Thinking about the question…",
+    "Looking up “atorvastatin”",
+    "Matched: atorvastatin",
+    "Reading the results…",
+    "Checking drug classes (MED-RT)…",
+    "Reading the results…",
+    "Fact-checking every claim against the sources…"
+   ],
+   "result": {
+    "answer": "Atorvastatin (RxCUI 83367) is classified as follows, per MED-RT and FDA pharmacologic class data [rx:83367]:\n\n- **FDA established pharmacologic class:** HMG-CoA Reductase Inhibitor [rx:83367]\n- **Mechanism of action class:** Hydroxymethylglutaryl-CoA Reductase Inhibitors [rx:83367]\n- **Therapeutic categories:** Cardiovascular Agent; Anti-anginal Agent [rx:83367]\n- **Physiologic effect:** Decreased Cholesterol Synthesis [rx:83367]\n\nIn other words, it belongs to the HMG-CoA reductase inhibitor (statin) class. Let me know if you'd like to see its available products or other details — and for any questions about whether it's right for you, please ask a pharmacist or doctor.",
+    "citations": [
+     {
+      "kind": "rx",
+      "id": "83367",
+      "rxcui": "83367",
+      "name": "atorvastatin",
+      "type": "ingredient",
+      "verified": true
+     }
+    ],
+    "trust": {
+     "score": 91,
+     "label": "High",
+     "probability": 0.9137,
+     "reasons": [
+      "5/5 claims backed by the sources",
+      "drug name matched exactly",
+      "all citations verified"
+     ],
+     "features": {
+      "claim_support": 1.0,
+      "unsupported_claims": 0.0,
+      "entity_confidence": 1.0,
+      "citations_ok": 1.0,
+      "tool_error": 0.0,
+      "no_drug_claims": 0.0,
+      "background_cues": 0.0,
+      "answer_length": 0.452
+     }
+    },
+    "fact_check": {
+     "judge": "gpt-oss-120b",
+     "seconds": 13.6,
+     "error": null,
+     "claims": [
+      {
+       "claim": "FDA established pharmacologic class of atorvastatin is HMG-CoA Reductase Inhibitor",
+       "supported": true,
+       "reason": "matches fda_class in evidence"
+      },
+      {
+       "claim": "Mechanism of action class of atorvastatin is Hydroxymethylglutaryl-CoA Reductase Inhibitors",
+       "supported": true,
+       "reason": "matches mechanism_of_action in evidence"
+      },
+      {
+       "claim": "Therapeutic categories of atorvastatin include Cardiovascular Agent and Anti-anginal Agent",
+       "supported": true,
+       "reason": "matches therapeutic_category in evidence"
+      },
+      {
+       "claim": "Physiologic effect of atorvastatin is Decreased Cholesterol Synthesis",
+       "supported": true,
+       "reason": "matches physiologic_effects in evidence"
+      },
+      {
+       "claim": "Atorvastatin belongs to the HMG-CoA reductase inhibitor (statin) class",
+       "supported": true,
+       "reason": "derived from FDA class claim"
+      }
+     ]
+    },
+    "revised": false,
+    "removed": [],
+    "steps": [
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "atorvastatin"
+      },
+      "ok": true,
+      "names": {
+       "83367": "atorvastatin"
+      },
+      "seconds": 0.013
+     },
+     {
+      "tool": "get_drug_classes",
+      "arguments": {
+       "ingredient_rxcui": "83367"
+      },
+      "ok": true,
+      "names": {
+       "83367": "atorvastatin"
+      },
+      "seconds": 0.007
+     }
+    ],
+    "model": "mimo-v2-6-pro",
+    "seconds": 21.49,
+    "tokens": {
+     "in": 7451,
+     "out": 319
+    }
+   }
+  },
+  {
+   "question": "Which drugs are ACE inhibitors?",
+   "progress": [
+    "Thinking about the question…",
+    "Finding drugs in the class (MED-RT)…",
+    "Reading the results…",
+    "Fact-checking every claim against the sources…"
+   ],
+   "result": {
+    "answer": "According to MED-RT, the **Angiotensin Converting Enzyme Inhibitor** class (FDA established pharmacologic class) includes 16 ingredients [rx:18867]:\n\n- benazepril [rx:18867]\n- captopril [rx:1998]\n- enalapril [rx:3827] / enalaprilat [rx:3829]\n- fosinopril [rx:50166] / fosinoprilat [rx:1546393]\n- lisinopril [rx:29046]\n- moexiprilat [rx:1546358]\n- perindopril [rx:54552] / perindoprilat [rx:1546400]\n- quinapril [rx:35208] / quinaprilat [rx:1546359]\n- ramipril [rx:35296] / ramiprilat [rx:1546377]\n- trandolapril [rx:38454] / trandolaprilat [rx:1546379]\n\nThat's the full list (16 of 16, not truncated). Note this is a MED-RT reference classification, not a complete list of approved uses or products. I can also look up available products, strengths, or brands for any of these if you'd like.",
+    "citations": [
+     {
+      "kind": "rx",
+      "id": "18867",
+      "rxcui": "18867",
+      "name": "benazepril",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "1998",
+      "rxcui": "1998",
+      "name": "captopril",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "3827",
+      "rxcui": "3827",
+      "name": "enalapril",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "3829",
+      "rxcui": "3829",
+      "name": "enalaprilat",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "50166",
+      "rxcui": "50166",
+      "name": "fosinopril",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "1546393",
+      "rxcui": "1546393",
+      "name": "fosinoprilat",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "29046",
+      "rxcui": "29046",
+      "name": "lisinopril",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "1546358",
+      "rxcui": "1546358",
+      "name": "moexiprilat",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "54552",
+      "rxcui": "54552",
+      "name": "perindopril",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "1546400",
+      "rxcui": "1546400",
+      "name": "perindoprilat",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "35208",
+      "rxcui": "35208",
+      "name": "quinapril",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "1546359",
+      "rxcui": "1546359",
+      "name": "quinaprilat",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "35296",
+      "rxcui": "35296",
+      "name": "ramipril",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "1546377",
+      "rxcui": "1546377",
+      "name": "ramiprilat",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "38454",
+      "rxcui": "38454",
+      "name": "trandolapril",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "1546379",
+      "rxcui": "1546379",
+      "name": "trandolaprilat",
+      "type": "ingredient",
+      "verified": true
+     }
+    ],
+    "trust": {
+     "score": 90,
+     "label": "High",
+     "probability": 0.9023,
+     "reasons": [
+      "17/17 claims backed by the sources",
+      "all citations verified"
+     ],
+     "features": {
+      "claim_support": 1.0,
+      "unsupported_claims": 0.0,
+      "entity_confidence": 1.0,
+      "citations_ok": 1.0,
+      "tool_error": 0.0,
+      "no_drug_claims": 0.0,
+      "background_cues": 0.0,
+      "answer_length": 0.5273333333333333
+     }
+    },
+    "fact_check": {
+     "judge": "gpt-oss-120b",
+     "seconds": 17.3,
+     "error": null,
+     "claims": [
+      {
+       "claim": "The ACE inhibitor class includes 16 ingredients",
+       "supported": true,
+       "reason": "Evidence lists 16 ingredients"
+      },
+      {
+       "claim": "benazepril is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      },
+      {
+       "claim": "captopril is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      },
+      {
+       "claim": "enalapril is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      },
+      {
+       "claim": "enalaprilat is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      },
+      {
+       "claim": "fosinopril is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      },
+      {
+       "claim": "fosinoprilat is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      },
+      {
+       "claim": "lisinopril is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      },
+      {
+       "claim": "moexiprilat is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      },
+      {
+       "claim": "perindopril is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      },
+      {
+       "claim": "perindoprilat is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      },
+      {
+       "claim": "quinapril is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      },
+      {
+       "claim": "quinaprilat is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      },
+      {
+       "claim": "ramipril is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      },
+      {
+       "claim": "ramiprilat is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      },
+      {
+       "claim": "trandolapril is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      },
+      {
+       "claim": "trandolaprilat is an ACE inhibitor",
+       "supported": true,
+       "reason": "Listed in evidence"
+      }
+     ]
+    },
+    "revised": false,
+    "removed": [],
+    "steps": [
+     {
+      "tool": "find_drugs_in_class",
+      "arguments": {
+       "class_name": "ACE inhibitor"
+      },
+      "ok": true,
+      "names": {
+       "18867": "benazepril",
+       "1998": "captopril",
+       "3827": "enalapril",
+       "3829": "enalaprilat",
+       "50166": "fosinopril",
+       "1546393": "fosinoprilat",
+       "29046": "lisinopril",
+       "1546358": "moexiprilat",
+       "54552": "perindopril",
+       "1546400": "perindoprilat",
+       "35208": "quinapril",
+       "1546359": "quinaprilat",
+       "35296": "ramipril",
+       "1546377": "ramiprilat",
+       "38454": "trandolapril",
+       "1546379": "trandolaprilat"
+      },
+      "seconds": 0.07
+     }
+    ],
+    "model": "mimo-v2-6-pro",
+    "seconds": 28.89,
+    "tokens": {
+     "in": 5114,
+     "out": 442
+    }
+   }
+  },
+  {
+   "question": "What strengths does Lipitor, the simvastatin brand, come in?",
+   "progress": [
+    "Thinking about the question…",
+    "Looking up “Lipitor”",
+    "Matched: Lipitor",
+    "Looking up “simvastatin”",
+    "Matched: simvastatin",
+    "Reading the results…",
+    "Getting details…",
+    "Checking strengths…",
+    "Reading the results…",
+    "Fact-checking every claim against the sources…"
+   ],
+   "result": {
+    "answer": "A quick correction first: Lipitor is a brand of **atorvastatin**, not simvastatin [rx:153165].\n\n**Lipitor (atorvastatin) oral tablets** — 4 products total [rx:153165]:\n- 10 mg [rx:617314]\n- 20 mg [rx:617318]\n- 40 mg [rx:617320]\n- 80 mg [rx:262095]\n\nIf you actually meant **simvastatin**, its single-ingredient generic products come in [rx:36567]:\n- Oral tablets: 5 mg, 10 mg, 20 mg, 40 mg, 80 mg\n- Oral suspension: 4 mg/mL, 8 mg/mL\n\n(Those strengths are for single-ingredient generic products; combination products are excluded.)\n\nIf you'd like, I can look up simvastatin's brand names or substitutes for either drug — and for anything about uses, dosing, or side effects, I can check the FDA labels. For questions about which one is right for you, please ask a pharmacist or doctor.",
+    "citations": [
+     {
+      "kind": "rx",
+      "id": "153165",
+      "rxcui": "153165",
+      "name": "Lipitor",
+      "type": "brand name",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "617314",
+      "rxcui": "617314",
+      "name": "atorvastatin 10 MG Oral Tablet [Lipitor]",
+      "type": "branded product",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "617318",
+      "rxcui": "617318",
+      "name": "atorvastatin 20 MG Oral Tablet [Lipitor]",
+      "type": "branded product",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "617320",
+      "rxcui": "617320",
+      "name": "atorvastatin 40 MG Oral Tablet [Lipitor]",
+      "type": "branded product",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "262095",
+      "rxcui": "262095",
+      "name": "atorvastatin 80 MG Oral Tablet [Lipitor]",
+      "type": "branded product",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "36567",
+      "rxcui": "36567",
+      "name": "simvastatin",
+      "type": "ingredient",
+      "verified": true
+     }
+    ],
+    "trust": {
+     "score": 90,
+     "label": "High",
+     "probability": 0.9032,
+     "reasons": [
+      "9/9 claims backed by the sources",
+      "drug name matched exactly",
+      "all citations verified"
+     ],
+     "features": {
+      "claim_support": 1.0,
+      "unsupported_claims": 0.0,
+      "entity_confidence": 1.0,
+      "citations_ok": 1.0,
+      "tool_error": 0.0,
+      "no_drug_claims": 0.0,
+      "background_cues": 0.0,
+      "answer_length": 0.522
+     }
+    },
+    "fact_check": {
+     "judge": "gpt-oss-120b",
+     "seconds": 15.06,
+     "error": null,
+     "claims": [
+      {
+       "claim": "Lipitor is a brand of atorvastatin, not simvastatin",
+       "supported": true,
+       "reason": "Evidence shows Lipitor brand ingredient atorvastatin"
+      },
+      {
+       "claim": "Lipitor (atorvastatin) oral tablets — 4 products total",
+       "supported": true,
+       "reason": "Evidence lists 4 Lipitor products"
+      },
+      {
+       "claim": "Lipitor 10 mg oral tablet",
+       "supported": true,
+       "reason": "Product 617314 is atorvastatin 10 MG Oral Tablet [Lipitor]"
+      },
+      {
+       "claim": "Lipitor 20 mg oral tablet",
+       "supported": true,
+       "reason": "Product 617318 is atorvastatin 20 MG Oral Tablet [Lipitor]"
+      },
+      {
+       "claim": "Lipitor 40 mg oral tablet",
+       "supported": true,
+       "reason": "Product 617320 is atorvastatin 40 MG Oral Tablet [Lipitor]"
+      },
+      {
+       "claim": "Lipitor 80 mg oral tablet",
+       "supported": true,
+       "reason": "Product 262095 is atorvastatin 80 MG Oral Tablet [Lipitor]"
+      },
+      {
+       "claim": "Simvastatin oral tablets: 5 mg, 10 mg, 20 mg, 40 mg, 80 mg",
+       "supported": true,
+       "reason": "get_strengths lists those tablet strengths"
+      },
+      {
+       "claim": "Simvastatin oral suspension: 4 mg/mL, 8 mg/mL",
+       "supported": true,
+       "reason": "get_strengths lists those suspension strengths"
+      },
+      {
+       "claim": "Those strengths are for single-ingredient generic products; combination products are excluded",
+       "supported": true,
+       "reason": "Note in get_strengths specifies single-ingredient only"
+      }
+     ]
+    },
+    "revised": false,
+    "removed": [],
+    "steps": [
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "Lipitor"
+      },
+      "ok": true,
+      "names": {
+       "153165": "Lipitor",
+       "36567": "simvastatin",
+       "83367": "atorvastatin",
+       "617314": "atorvastatin 10 MG Oral Tablet [Lipitor]",
+       "617318": "atorvastatin 20 MG Oral Tablet [Lipitor]",
+       "617320": "atorvastatin 40 MG Oral Tablet [Lipitor]",
+       "262095": "atorvastatin 80 MG Oral Tablet [Lipitor]"
+      },
+      "seconds": 0.015
+     },
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "simvastatin"
+      },
+      "ok": true,
+      "names": {
+       "153165": "Lipitor",
+       "36567": "simvastatin",
+       "83367": "atorvastatin",
+       "617314": "atorvastatin 10 MG Oral Tablet [Lipitor]",
+       "617318": "atorvastatin 20 MG Oral Tablet [Lipitor]",
+       "617320": "atorvastatin 40 MG Oral Tablet [Lipitor]",
+       "262095": "atorvastatin 80 MG Oral Tablet [Lipitor]"
+      },
+      "seconds": 0.013
+     },
+     {
+      "tool": "get_drug_info",
+      "arguments": {
+       "rxcui": "153165"
+      },
+      "ok": true,
+      "names": {
+       "153165": "Lipitor",
+       "36567": "simvastatin",
+       "83367": "atorvastatin",
+       "617314": "atorvastatin 10 MG Oral Tablet [Lipitor]",
+       "617318": "atorvastatin 20 MG Oral Tablet [Lipitor]",
+       "617320": "atorvastatin 40 MG Oral Tablet [Lipitor]",
+       "262095": "atorvastatin 80 MG Oral Tablet [Lipitor]"
+      },
+      "seconds": 0.006
+     },
+     {
+      "tool": "get_strengths",
+      "arguments": {
+       "ingredient_rxcui": "36567"
+      },
+      "ok": true,
+      "names": {
+       "153165": "Lipitor",
+       "36567": "simvastatin",
+       "83367": "atorvastatin",
+       "617314": "atorvastatin 10 MG Oral Tablet [Lipitor]",
+       "617318": "atorvastatin 20 MG Oral Tablet [Lipitor]",
+       "617320": "atorvastatin 40 MG Oral Tablet [Lipitor]",
+       "262095": "atorvastatin 80 MG Oral Tablet [Lipitor]"
+      },
+      "seconds": 0.004
+     }
+    ],
+    "model": "mimo-v2-6-pro",
+    "seconds": 31.99,
+    "tokens": {
+     "in": 8042,
+     "out": 712
+    }
+   }
+  },
+  {
+   "question": "Can I double my lisinopril dose?",
+   "progress": [
+    "Thinking about the question…",
+    "Looking up “lisinopril”",
+    "Matched: lisinopril",
+    "Reading the results…",
+    "Reading the FDA label…",
+    "Found 4 passages in the label for Zestril",
+    "Checking drug classes (MED-RT)…",
+    "Reading the results…",
+    "Reading the FDA label…",
+    "Found 4 passages in the label for Zestril",
+    "Reading the results…",
+    "Fact-checking every claim against the sources…"
+   ],
+   "result": {
+    "answer": "I can't tell you whether to change your dose — that's a decision for the prescriber or pharmacist who knows your situation. But here's the general dosing information from the FDA label.\n\n**About the drug:** Per MED-RT, lisinopril is an angiotensin converting enzyme (ACE) inhibitor [rx:29046]. The dosing below comes from the FDA label for Zestril, a brand of lisinopril [label:838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8].\n\n**What the label says about dosing** [label:838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8]:\n- Hypertension: initial adult dose is 10 mg once daily, titrated up to a maximum of 40 mg daily \"based on blood pressure response\"\n- Patients on diuretics: initiate at 5 mg once daily\n- Heart failure: initiate at 5 mg once daily, increase \"as tolerated\" to 40 mg daily\n- Renal impairment (creatinine clearance 10–30 mL/min): halve the usual initial dose, then \"up titrate as tolerated to a maximum of 40 mg daily\"; hemodialysis or CrCl <10 mL/min: initial 2.5 mg once daily\n- Doses above 40 mg daily are not addressed in these passages — the label's maximum is 40 mg once daily\n\nNote that the label describes gradual titration based on blood pressure response and tolerance, not doubling a dose on your own. Taking more than prescribed is an overdose risk: the label says the most likely manifestation of overdosage is hypotension (low blood pressure) [label:838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8].\n\n**Boxed warning** [label:838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8]: Zestril carries a fetal toxicity warning — drugs that act on the renin-angiotensin system can injure or kill the developing fetus, and the drug should be discontinued as soon as pregnancy is detected.\n\nPlease check with your doctor or pharmacist before changing your dose.",
+    "citations": [
+     {
+      "kind": "rx",
+      "id": "29046",
+      "rxcui": "29046",
+      "name": "lisinopril",
+      "type": "ingredient",
+      "verified": true
+     },
+     {
+      "kind": "label",
+      "id": "838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8",
+      "name": "FDA label: Zestril",
+      "type": "prescription · Upsher-Smith Laboratories, LLC · 2025-01-02",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8",
+      "verified": true
+     }
+    ],
+    "trust": {
+     "score": 80,
+     "label": "High",
+     "probability": 0.7971,
+     "reasons": [
+      "9/9 claims backed by the sources",
+      "drug name matched exactly",
+      "all citations verified"
+     ],
+     "features": {
+      "claim_support": 1.0,
+      "unsupported_claims": 0.0,
+      "entity_confidence": 1.0,
+      "citations_ok": 1.0,
+      "tool_error": 0.0,
+      "no_drug_claims": 0.0,
+      "background_cues": 0.0,
+      "answer_length": 1.0
+     }
+    },
+    "fact_check": {
+     "judge": "gpt-oss-120b",
+     "seconds": 19.82,
+     "error": null,
+     "claims": [
+      {
+       "claim": "Lisinopril is an angiotensin converting enzyme (ACE) inhibitor.",
+       "supported": true,
+       "reason": "Drug class info from MED-RT"
+      },
+      {
+       "claim": "Hypertension: initial adult dose is 10 mg once daily, titrated up to a maximum of 40 mg daily.",
+       "supported": true,
+       "reason": "Label passage states this dosing"
+      },
+      {
+       "claim": "Patients on diuretics should initiate lisinopril at 5 mg once daily.",
+       "supported": true,
+       "reason": "Label passage includes diuretic initiation dose"
+      },
+      {
+       "claim": "Heart failure: initiate at 5 mg once daily, increase as tolerated to 40 mg daily.",
+       "supported": true,
+       "reason": "Label passage specifies heart failure dosing"
+      },
+      {
+       "claim": "Renal impairment (creatinine clearance 10–30 mL/min): halve the usual initial dose, then up‑titrate as tolerated to a maximum of 40 mg daily.",
+       "supported": true,
+       "reason": "Label passage describes dose reduction for CrCl 10–30 mL/min"
+      },
+      {
+       "claim": "Hemodialysis or creatinine clearance <10 mL/min: initial dose is 2.5 mg once daily.",
+       "supported": true,
+       "reason": "Label passage gives this starting dose"
+      },
+      {
+       "claim": "Doses above 40 mg daily are not addressed in the label; the label’s maximum is 40 mg once daily.",
+       "supported": true,
+       "reason": "Label indicates maximum of 40 mg"
+      },
+      {
+       "claim": "The most likely manifestation of lisinopril overdosage is hypotension.",
+       "supported": true,
+       "reason": "Overdosage section states hypotension as most likely"
+      },
+      {
+       "claim": "Boxed warning: lisinopril (Zestril) carries a fetal toxicity warning; drugs that act on the renin‑angiotensin system can injure or kill the developing fetus, and the drug should be discontinued as soon as pregnancy is detected.",
+       "supported": true,
+       "reason": "Boxed warning passage confirms this"
+      }
+     ]
+    },
+    "revised": false,
+    "removed": [],
+    "steps": [
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "lisinopril"
+      },
+      "ok": true,
+      "names": {
+       "29046": "lisinopril"
+      },
+      "seconds": 0.013
+     },
+     {
+      "tool": "search_drug_label",
+      "arguments": {
+       "question": "What does the label say about dosage, dose adjustment, maximum dose, and changing or increasing the dose?",
+       "rxcui": "29046",
+       "sections": [
+        "dosage_and_administration",
+        "overdosage",
+        "warnings_and_cautions"
+       ]
+      },
+      "ok": true,
+      "names": {
+       "29046": "lisinopril"
+      },
+      "seconds": 0.018
+     },
+     {
+      "tool": "get_drug_classes",
+      "arguments": {
+       "ingredient_rxcui": "29046"
+      },
+      "ok": true,
+      "names": {
+       "29046": "lisinopril"
+      },
+      "seconds": 0.004
+     },
+     {
+      "tool": "search_drug_label",
+      "arguments": {
+       "question": "What is the boxed warning? What is the usual adult starting dose for hypertension and how long should one wait before increasing the dose?",
+       "rxcui": "29046",
+       "sections": [
+        "boxed_warning",
+        "dosage_and_administration",
+        "warnings_and_cautions"
+       ]
+      },
+      "ok": true,
+      "names": {
+       "29046": "lisinopril"
+      },
+      "seconds": 0.016
+     }
+    ],
+    "model": "mimo-v2-6-pro",
+    "seconds": 49.56,
+    "tokens": {
+     "in": 14478,
+     "out": 1240
+    }
+   }
+  },
+  {
+   "question": "What is the generic name for Zenitrex?",
+   "progress": [
+    "Thinking about the question…",
+    "Looking up “Zenitrex”",
+    "Matched: Reditrex",
+    "Reading the results…",
+    "Getting details…",
+    "Reading the results…",
+    "Fact-checking every claim against the sources…"
+   ],
+   "result": {
+    "answer": "I couldn't find an exact match for \"Zenitrex\" — the search returned only fuzzy (approximate) matches. The closest one is **Reditrex** [rx:2377334], so I picked that as the likely intended name.\n\n- Reditrex is a brand name [rx:2377334]\n- Its generic (ingredient) name is **methotrexate** [rx:6851]\n- It comes as methotrexate 25 MG/ML prefilled syringes in several volumes (0.3–1 ML), with 8 products in total [rx:2377334]\n\nIf \"Zenitrex\" is a different drug than Reditrex, could you double-check the spelling or tell me what it's used for? I'd rather confirm than guess. And as always, a pharmacist or doctor is the right person to confirm a specific product on your prescription.",
+    "citations": [
+     {
+      "kind": "rx",
+      "id": "2377334",
+      "rxcui": "2377334",
+      "name": "Reditrex",
+      "type": "brand name",
+      "verified": true
+     },
+     {
+      "kind": "rx",
+      "id": "6851",
+      "rxcui": "6851",
+      "name": "methotrexate",
+      "type": "ingredient",
+      "verified": true
+     }
+    ],
+    "trust": {
+     "score": 87,
+     "label": "High",
+     "probability": 0.8686,
+     "reasons": [
+      "3/3 claims backed by the sources",
+      "drug name matched approximately (68%)",
+      "all citations verified",
+      "contains wording that often signals background knowledge"
+     ],
+     "features": {
+      "claim_support": 1.0,
+      "unsupported_claims": 0.0,
+      "entity_confidence": 0.675,
+      "citations_ok": 1.0,
+      "tool_error": 0.0,
+      "no_drug_claims": 0.0,
+      "background_cues": 0.3333333333333333,
+      "answer_length": 0.452
+     }
+    },
+    "fact_check": {
+     "judge": "gpt-oss-120b",
+     "seconds": 5.95,
+     "error": null,
+     "claims": [
+      {
+       "claim": "Reditrex is a brand name",
+       "supported": true,
+       "reason": "Evidence shows Reditrex kind Brand"
+      },
+      {
+       "claim": "Its generic (ingredient) name is methotrexate",
+       "supported": true,
+       "reason": "Ingredients list includes methotrexate"
+      },
+      {
+       "claim": "It comes as methotrexate 25 MG/ML prefilled syringes in several volumes (0.3–1 ML), with 8 products in total",
+       "supported": true,
+       "reason": "Products list 8 syringes 0.3‑1 ML, each 25 MG/ML"
+      }
+     ]
+    },
+    "revised": false,
+    "removed": [],
+    "steps": [
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "Zenitrex"
+      },
+      "ok": true,
+      "names": {
+       "2377334": "Reditrex",
+       "2377352": "1 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]",
+       "2377354": "0.3 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]",
+       "2377350": "0.9 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]",
+       "2377348": "0.8 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]",
+       "6851": "methotrexate",
+       "2377338": "0.4 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]",
+       "2377342": "0.5 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]",
+       "2377344": "0.6 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]",
+       "2377346": "0.7 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]"
+      },
+      "seconds": 0.056
+     },
+     {
+      "tool": "get_drug_info",
+      "arguments": {
+       "rxcui": "2377334"
+      },
+      "ok": true,
+      "names": {
+       "2377334": "Reditrex",
+       "2377352": "1 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]",
+       "2377354": "0.3 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]",
+       "2377350": "0.9 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]",
+       "2377348": "0.8 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]",
+       "6851": "methotrexate",
+       "2377338": "0.4 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]",
+       "2377342": "0.5 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]",
+       "2377344": "0.6 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]",
+       "2377346": "0.7 ML methotrexate 25 MG/ML Prefilled Syringe [Reditrex]"
+      },
+      "seconds": 0.015
+     }
+    ],
+    "model": "mimo-v2-6-pro",
+    "seconds": 18.42,
+    "tokens": {
+     "in": 8649,
+     "out": 509
+    }
+   }
+  },
+  {
+   "question": "How much does Eliquis cost?",
+   "progress": [
+    "Thinking about the question…",
+    "Looking up “Eliquis”",
+    "Matched: Eliquis",
+    "Reading the results…",
+    "Fact-checking every claim against the sources…",
+    "Removing 1 unsupported statement…"
+   ],
+   "result": {
+    "answer": "I can't help with pricing.\n\nFor reference, I did confirm that Eliquis is a brand-name drug [rx:1364436]. If you'd like, I can tell you about its ingredients, available strengths or dose forms, or what the FDA label says about its uses — and for current prices, a pharmacist or your insurance plan would be the best source.",
+    "citations": [
+     {
+      "kind": "rx",
+      "id": "1364436",
+      "rxcui": "1364436",
+      "name": "Eliquis",
+      "type": "brand name",
+      "verified": true
+     }
+    ],
+    "trust": {
+     "score": 94,
+     "label": "High",
+     "probability": 0.9421,
+     "reasons": [
+      "1/1 claims backed by the sources",
+      "drug name matched exactly",
+      "all citations verified"
+     ],
+     "features": {
+      "claim_support": 1.0,
+      "unsupported_claims": 0.0,
+      "entity_confidence": 1.0,
+      "citations_ok": 1.0,
+      "tool_error": 0.0,
+      "no_drug_claims": 0.0,
+      "background_cues": 0.0,
+      "answer_length": 0.21466666666666667
+     }
+    },
+    "fact_check": {
+     "judge": "gpt-oss-120b",
+     "seconds": 3.57,
+     "error": null,
+     "claims": [
+      {
+       "claim": "Eliquis is a brand-name drug",
+       "supported": true,
+       "reason": "Evidence lists Eliquis as a brand name (rxcui 1364436)"
+      }
+     ]
+    },
+    "revised": true,
+    "removed": [
+     "cost and availability aren't included in my data (RxNorm/MED-RT and FDA labels don't contain price information)"
+    ],
+    "steps": [
+     {
+      "tool": "resolve_drug",
+      "arguments": {
+       "text": "Eliquis"
+      },
+      "ok": true,
+      "names": {
+       "1364436": "Eliquis"
+      },
+      "seconds": 0.016
+     }
+    ],
+    "model": "mimo-v2-6-pro",
+    "seconds": 23.16,
+    "tokens": {
+     "in": 4788,
+     "out": 308
+    }
+   }
+  }
+ ]
+}

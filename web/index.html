@@ -98,6 +98,9 @@
   .dots::after { content: "…"; animation: blink 1.2s infinite; }
   @keyframes blink { 50% { opacity: .2; } }
   .error { border-color: #f5c2bd; background: var(--low-bg); color: var(--low); }
+  .demo-note { max-width: 820px; margin: 0 auto; background: var(--accent-soft); color: var(--accent);
+               border-radius: var(--radius); padding: 10px 14px; font-size: 13.5px; text-align: center; }
+  .demo-note a { color: var(--accent); font-weight: 650; }
 
   footer { padding: 10px 16px 16px; background: linear-gradient(transparent, var(--bg) 30%); }
   form { max-width: 820px; margin: 0 auto; display: flex; gap: 8px; background: var(--card);
@@ -128,8 +131,8 @@
   <div class="thread" id="thread">
     <div class="welcome" id="welcome">
       <h1>Ask about a US drug</h1>
-      <p>Brand and generic names, ingredients, strengths, dose forms, substitutes and combinations,
-         answered from the National Library of Medicine's RxNorm data.</p>
+      <p id="intro">Brands and generics, ingredients, strengths, substitutes, drug classes, side effects,
+         warnings and label dosing, answered from RxNorm, MED-RT and official FDA labels.</p>
       <div class="how">
         <div><b>1. Looks it up</b>Every fact comes from a drug knowledge graph (RxNorm + MED-RT) or the official FDA label, not from memory.</div>
         <div><b>2. Cites it</b>Small numbered tags link each fact to its source record.</div>
@@ -141,6 +144,7 @@
 </main>
 
 <footer>
+  <div class="demo-note" id="demoNote" style="display:none"></div>
   <form id="form">
     <textarea id="input" rows="1" placeholder="Ask about a drug, e.g. “What is the generic for Zestril?”" aria-label="Your question"></textarea>
     <button class="send" id="send" type="submit">Ask</button>
@@ -154,11 +158,14 @@
 const EXAMPLES = [
   "What is the generic for Zestril?",
   "What strengths does lisinipril come in?",
-  "What can I use instead of Zestril 10 mg?",
-  "Which brands combine amlodipine and valsartan?",
-  "Do Advil and Motrin contain the same active ingredient?",
-  "What are the side effects of lisinopril?",
+  "What are the most common side effects of amlodipine?",
+  "Does Zoloft have a boxed warning?",
+  "What drug class is atorvastatin in?",
+  "Can I double my lisinopril dose?",
 ];
+// Demo mode (static page with recorded answers, e.g. on GitHub Pages): the page that
+// includes this script sets window.TRUSTMED_DEMO to the URL of the recorded answers.
+const DEMO_URL = typeof window !== "undefined" ? window.TRUSTMED_DEMO || null : null;
 const RXNAV = "https://mor.nlm.nih.gov/RxNav/search?searchBy=RXCUI&searchTerm=";
 const DAILYMED = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=";
 const TOOL_LABELS = {
@@ -276,18 +283,57 @@ function init() {
   let history = [];
   let busy = false;
 
-  EXAMPLES.forEach(q => {
+  function addExample(text, onClick) {
     const b = document.createElement("button");
-    b.type = "button"; b.textContent = q;
-    b.onclick = () => ask(q);
+    b.type = "button"; b.textContent = text;
+    b.onclick = onClick;
     $("examples").appendChild(b);
-  });
+  }
+
+  if (DEMO_URL) { initDemo(); } else {
+  EXAMPLES.forEach(q => addExample(q, () => ask(q)));
 
   fetch("/api/health").then(r => r.json()).then(h => {
     const rel = h.graph && h.graph.rxnorm_release ? `RxNorm ${h.graph.rxnorm_release}` : "RxNorm";
     $("dataPill").textContent = `${rel} · ${h.model}`;
     $("dataPill").title = `Answers: ${h.model}\nFact-checker: ${h.fact_checker}\nCheck-then-fix: ${h.check_then_fix ? "on" : "off"}`;
   }).catch(() => { $("dataPill").textContent = "Server not reachable"; });
+  }
+
+  // ---------------- demo mode: replay recorded answers, no server needed
+  function initDemo() {
+    $("form").style.display = "none";
+    const note = $("demoNote");
+    const repo = window.TRUSTMED_REPO;
+    note.style.display = "";
+    note.innerHTML = "Recorded demo: pick a question to see the real answer TrustMed gave, with its sources and checks." +
+      (repo ? ` To ask your own questions, <a href="${escapeHtml(repo)}" target="_blank" rel="noopener">run TrustMed yourself</a>.` : "");
+    fetch(DEMO_URL).then(r => r.json()).then(d => {
+      const day = (d.recorded_at || "").slice(0, 10);
+      $("dataPill").textContent = `Recorded ${day} · ${d.model}`;
+      $("dataPill").title = `Answers: ${d.model}\nFact-checker: ${d.fact_checker}\nRxNorm ${d.graph && d.graph.rxnorm_release || ""}`;
+      $("intro").textContent += " This demo replays answers recorded from the live system.";
+      d.items.forEach(item => addExample(item.question, () => replay(item)));
+    }).catch(() => { $("dataPill").textContent = "Demo data not found"; });
+  }
+
+  async function replay(item) {
+    if (busy) return;
+    busy = true;
+    $("welcome").style.display = "none";
+    addUser(item.question);
+    const card = addWorking();
+    scrollDown();
+    const steps = item.progress || [];
+    const pause = Math.max(120, Math.min(450, 3000 / Math.max(steps.length, 1)));
+    for (const text of steps) {
+      addProgress(card, text);
+      await new Promise(res => setTimeout(res, pause));
+    }
+    renderResult(card, item.result);
+    busy = false;
+    scrollDown();
+  }
 
   $("newChat").onclick = () => {
     if (busy) return;

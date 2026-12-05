@@ -4,6 +4,8 @@ TrustMed answers questions about US drugs (brands and generics, ingredients, str
 
 An LLM agent never answers from memory. It queries a **Neo4j knowledge graph** built from RxNorm and MED-RT, and searches **official FDA drug labels**. Every fact in an answer carries a citation that links to its source. A second model **fact-checks every claim** against what the tools returned, unsupported statements are **removed before the user sees them**, and the answer gets a **calibrated trust score**.
 
+**▶ [Try the demo](https://soj02.github.io/trustmed-medical-knowledge-assistant/)**: real answers recorded from the live system, replayed in the same interface (no setup needed). To ask your own questions, [run it yourself](#running-it).
+
 > ⚠️ TrustMed shares general drug information, not medical advice. It declines personal decisions ("Can I double my dose?") and points to a pharmacist or doctor.
 
 <p align="center">
@@ -183,7 +185,8 @@ trustmed/          the application
 web/index.html     single-file chat UI (citations, trust badge, sources)
 kg/                build the graph and the label index from the raw data
 eval/              benchmark generation, runner, graders, analyses, results/
-tools/             data download, grader validation, utilities
+tools/             data download, grader validation, demo recording, utilities
+docs/              screenshots and the recorded demo (GitHub Pages)
 tests/             unit tests (offline) and graph tests (need Neo4j)
 ```
 
